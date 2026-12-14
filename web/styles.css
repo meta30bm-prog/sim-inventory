@@ -180,3 +180,8 @@ body.bulk-transfer-open{overflow:hidden}
 #loginBackdrop{z-index:1000}
 .report-card small{display:block;margin-top:4px;font-size:12px;opacity:.7}
 .toast{max-width:min(560px,calc(100vw - 44px))}
+/* coluna de ações sempre visível (celular): fica fixa à direita da tabela de chips */
+table.chip-actions td:last-child,table.chip-actions th:last-child{position:sticky;right:0;background:#fff;box-shadow:-8px 0 8px -8px #1b2b4433}
+table.chip-actions th:last-child{background:#fafbfd}
+body.dark-theme table.chip-actions td:last-child{background:#142239}
+body.dark-theme table.chip-actions th:last-child{background:#1b2b44}

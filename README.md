@@ -64,14 +64,18 @@ No Vercel (Settings → Environment Variables, ambiente Production) crie:
 | `SESSION_SECRET` | texto aleatório com 32 caracteres ou mais |
 | `REQUIRE_AUTH` | `1` |
 
-Depois faça um **Redeploy**. Com `REQUIRE_AUTH=1`, `/api/state` e `/api/history` (leitura e gravação) exigem sessão (cookie HttpOnly, 24 h) e a tela pede a senha; aparece o botão "Sair". Se `REQUIRE_AUTH=1` for ligado sem `ADMIN_PASSWORD` e `SESSION_SECRET`, a API responde 503 dizendo o que falta (ninguém lê nem grava). Para desligar, remova `REQUIRE_AUTH` (ou use `0`) e faça redeploy.
+Depois faça um **Redeploy**. As tabelas de apoio (versão, snapshots, sessões revogadas e tentativas de login) são criadas pelo próprio app. Com `REQUIRE_AUTH=1`, `/api/state` e `/api/history` (leitura e gravação) exigem sessão (cookie HttpOnly, 24 h) e a tela pede a senha; aparece o botão "Sair". Se `REQUIRE_AUTH=1` for ligado sem `ADMIN_PASSWORD` e `SESSION_SECRET`, a API responde 503 dizendo o que falta (ninguém lê nem grava). Para desligar, remova `REQUIRE_AUTH` (ou use `0`) e faça redeploy.
 
 ### Proteções de gravação (sempre ativas)
 
 - **Validação do formato** no servidor (`lib/validate.js`): tipos, enums de status, ids únicos, ID da BM só com dígitos, tamanhos. Itens nulos ou lixo são recusados (422).
-- **Estado vazio ou que encolhe a base** em mais de 20% (chips ou movimentações) é recusado (422). Só a importação de backup JSON envia `?allowShrink=1` de forma explícita; estado totalmente vazio nunca é aceito.
+- **Estado vazio ou que encolhe a base** é recusado (422): o novo estado não pode ter mais de 20% menos chips (nem movimentações) que o **maior estado das últimas 24 h** (calculado pelos snapshots; perdas de 19% em sequência não passam). Estado totalmente vazio nunca é aceito.
+- **`?allowShrink=1` só vale com login ligado e sessão válida** (`REQUIRE_AUTH=1`). Sem login ele é ignorado e a regra normal vale; a tela avisa que importar backup que reduz a base exige o login. Depois de uma importação/restauração autorizada o piso de 24 h recomeça dali.
+- **Integridade:** telefone repetido, caixa inexistente, compartimento fora das caixas, posição fora de 1–40 e data de banimento no futuro (tolerância de 1 dia) são recusados (422).
 - **Controle de versão otimista:** o GET devolve `version` (e `ETag`); o PUT exige `If-Match: <versão>`. Se outra pessoa/aba gravou antes, responde **409** e a tela avisa "CONFLITO … sua alteração NÃO foi salva" e recarrega os dados atuais. Sem `If-Match`: 428.
-- **Backup/histórico automático:** a cada gravação a versão substituída vai para a tabela `sim_inventory_snapshots` (criada pelo app; guarda os últimos 50, ajustável por `SNAPSHOT_KEEP`). `GET /api/history` lista; `GET /api/history?id=N` devolve o estado daquele snapshot (para restaurar, salve o JSON e use Relatórios → Importar backup JSON).
+- **Backup/histórico automático:** a cada gravação a versão substituída vai para `sim_inventory_snapshots`: ficam os últimos 50 (`SNAPSHOT_KEEP`) **e o maior estado de cada dia dos últimos 30 dias** ("bom conhecido"), que nunca é empurrado para fora pela contagem. `GET /api/history` lista, `GET /api/history?id=N` lê, e **`POST /api/history {id}` restaura** (Relatórios → Histórico de versões). **A restauração só existe com `REQUIRE_AUTH=1` e sessão válida.**
+- **Risco enquanto o login estiver desligado:** a API e o histórico são públicos (qualquer pessoa lê estados completos, inclusive antigos, e pode gravar dentro das regras acima). Ligue o login para proteger dados e restauração.
+- **Sessão:** o cookie tem um identificador próprio; o botão "Sair" o revoga no banco (não vale mais, mesmo antes das 24 h). O limite de tentativas de senha (5 erros = 1 min, guardado no banco) usa o IP de `x-vercel-forwarded-for`/`x-real-ip` (cabeçalhos da Vercel), nunca o `x-forwarded-for` cru.
 - **Interface:** sem conexão com o banco a edição fica bloqueada (nada é "salvo" só no navegador); todo texto é escapado ao exibir; o CSV neutraliza fórmulas (`= + - @`) e exporta IDs longos como texto.
 
 Não coloque senhas, chaves ou dados reais de chips no código-fonte. Configure segredos somente nas variáveis de ambiente do Vercel.

@@ -1,11 +1,11 @@
-import { getState, putState, json, guard, authRequired } from "../lib/server.js";
+import { getState, putState, getBaseline, json, guard, authRequired } from "../lib/server.js";
 import { validateState, shrinkProblem } from "../lib/validate.js";
 
 const MAX_BYTES = 4_000_000;
 
 export default async function handler(req, res) {
   try {
-    if (!guard(req, res)) return;
+    if (!(await guard(req, res))) return;
     if (req.method === "GET") {
       const cur = await getState();
       res.setHeader("ETag", '"' + cur.version + '"');
@@ -27,13 +27,19 @@ export default async function handler(req, res) {
       if (cur.version !== expected) {
         return json(res, 409, { error: "Os dados foram alterados por outra pessoa ou aba. Sua alteração não foi salva.", code: "conflict", version: cur.version });
       }
-      const url = new URL(req.url || "/", "http://x");
-      const allowShrink = url.searchParams.get("allowShrink") === "1";
-      const shrink = shrinkProblem(cur.state, state);
+      // ?allowShrink=1 só vale com login ligado E sessão válida (o guard acima já barrou quem não tem sessão).
+      // Sem REQUIRE_AUTH o parâmetro é ignorado e vale a regra normal.
+      const wantShrink = new URL(req.url || "/", "http://x").searchParams.get("allowShrink") === "1";
+      const allowShrink = wantShrink && authRequired();
+      const baseline = await getBaseline();
+      const curChips = (cur.state && Array.isArray(cur.state.chips)) ? cur.state.chips.length : 0;
+      const curMoves = (cur.state && Array.isArray(cur.state.moves)) ? cur.state.moves.length : 0;
+      const shrink = shrinkProblem({ chips: Math.max(curChips, baseline.chips), moves: Math.max(curMoves, baseline.moves), current: curChips }, state);
       if (shrink && (shrink.empty || !allowShrink)) {
-        return json(res, 422, { error: shrink.message, code: shrink.empty ? "empty_state" : "shrink", version: cur.version });
+        const hint = wantShrink && !allowShrink ? " Importar backup que reduz a base exige o login ligado (REQUIRE_AUTH=1)." : "";
+        return json(res, 422, { error: shrink.message + hint, code: shrink.empty ? "empty_state" : (wantShrink && !allowShrink ? "shrink_requires_auth" : "shrink"), version: cur.version });
       }
-      const result = await putState(state, expected);
+      const result = await putState(state, expected, { reset: !!(shrink && allowShrink) });
       if (!result.ok) return json(res, 409, { error: "Os dados foram alterados por outra pessoa ou aba. Sua alteração não foi salva.", code: "conflict", version: result.version });
       res.setHeader("ETag", '"' + result.version + '"');
       return json(res, 200, { ok: true, version: result.version, savedAt: new Date().toISOString() });
