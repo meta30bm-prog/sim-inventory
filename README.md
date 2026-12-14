@@ -41,6 +41,14 @@ Antes de trocar o endereço, abra o portal antigo do GitHub Pages e use **Relat�
 
 As posições 01–40 são referências lógicas. Como os chips ficam soltos, para identificar fisicamente cada unidade é necessário usar divisórias, envelopes ou suportes numerados.
 
+## FarolChat, BM, links e banimento
+
+Cada chip pode guardar: conta e caixa (inbox) do FarolChat, link(s) rotativo(s) ativo(s) (vazio = "não está em nenhum link"), BM (nome e ID) e o **Status Meta** (ok, limitado, restrito, banido, desativado) com data e observação. Esses campos ficam no mesmo JSONB do estado do inventário e aparecem na tabela de chips, na busca, no CSV e no formulário de edição.
+
+- **Marcar banimento:** botão "Banido" na linha do chip, ou o campo Status Meta no formulário. O histórico registra a mudança em Movimentações.
+- **Atualizar em lote:** Relatórios → "Importar mapeamento FarolChat/BM/links (JSON)". O arquivo é `{ "generatedAt": "...", "items": [{ "phone", "farolAccount", "farolInbox", "farolLinks": [], "farolLinksRemoved": [], "bmId", "bmName", "banStatus", "banDate", "banNote" }] }`. O casamento é por telefone (DDD + 8 últimos dígitos). Status marcado manualmente como banido não é sobrescrito pela importação. Não versione esse arquivo no repositório.
+- O campo de compartimento/caixa física do inventário não tem relação com a caixa do FarolChat e não é usado nesse cruzamento.
+
 ## Segurança
 
 Não coloque senhas, chaves ou dados reais de chips no código-fonte. Configure os segredos somente nas variáveis de ambiente do Vercel. O acesso à API do inventário exige sessão autenticada.
