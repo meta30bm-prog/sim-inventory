@@ -20,7 +20,7 @@
     <button class="nav-item" data-page="moves"><span>⇄</span> Movimentações</button>
     <button class="nav-item" data-page="reports"><span>▥</span> Relatórios</button>
   </nav>
-  <div class="sidebar-bottom"><div class="local-status"><i></i><div><b>Conectando ao banco</b><small>Acesso público, sem senha</small></div></div><small class="version">Portal independente · MVP 0.2</small></div>
+  <div class="sidebar-bottom"><div class="local-status"><i></i><div><b>Conectando ao banco</b><small>Verificando acesso…</small></div></div><button class="btn secondary" id="logoutBtn" type="button" hidden>Sair</button><small class="version">Portal independente · MVP 0.3</small></div>
 </aside>
 <main class="main">
 <header class="topbar"><button class="menu-btn" id="menuBtn" aria-label="Abrir menu">☰</button><div><div class="eyebrow">SIM INVENTORY / <span id="crumb">VISÃO GERAL</span></div><h1 id="pageTitle">Visão geral</h1></div><div class="top-actions"><span class="today" id="today"></span><button class="theme-toggle" id="themeToggle" type="button" aria-label="Ativar modo escuro" title="Alternar tema"><span class="theme-sun">☀</span><span class="theme-moon">☾</span></button><div class="avatar">A</div></div></header>
@@ -44,10 +44,11 @@
 <label>BM (Business Manager)<input id="bmName" placeholder="Nome da BM"></label>
 <label>ID da BM<input id="bmId" placeholder="ID numérico" inputmode="numeric"></label>
 <label>Status Meta<select id="banStatus"><option value="">Não verificado</option><option value="ok">Ok</option><option value="limitado">Limitado</option><option value="restrito">Restrito</option><option value="banido">Banido</option><option value="desativado">Desativado</option></select></label>
-<label>Data do banimento<input id="banDate" type="date"></label>
+<label>Banido/desativado detectado em<input id="banDate" type="date"></label>
 <label class="full">Observação do status Meta<input id="banNote" placeholder="Motivo, de qual link saiu, etc."></label>
 <label class="full">Observações<textarea id="notes" rows="2" placeholder="Informações adicionais"></textarea></label>
 </div><div class="form-error" id="formError"></div><div class="modal-actions"><button type="button" class="btn secondary" id="cancelModal">Cancelar</button><button class="btn primary" type="submit">Salvar chip</button></div></form></section></div>
+<div class="modal-backdrop" id="loginBackdrop" hidden><section class="modal" role="dialog" aria-modal="true" aria-labelledby="loginTitle" style="max-width:380px"><div class="modal-head"><div><div class="eyebrow">ACESSO</div><h2 id="loginTitle">Entrar</h2></div></div><form id="loginForm"><div class="form-grid"><label class="full">Senha<input id="loginPassword" type="password" autocomplete="current-password" required></label></div><div class="form-error" id="loginError"></div><div class="modal-actions"><button class="btn primary" type="submit">Entrar</button></div></form></section></div>
 <div class="toast" id="toast" role="status"></div>
 <script src="./app.js"></script>
 </body></html>

@@ -172,3 +172,11 @@ body.bulk-transfer-open{overflow:hidden}
 .icon-btn:hover{background:#eaf0f8;color:#263b59;border-color:#cad6e5}
 .modal-actions .btn{min-width:110px}
 @media(max-width:700px){.btn{min-height:42px;padding:11px 14px}.box-actions-menu{right:-2px}}
+
+/* estado offline / erro de sincronização / login */
+.offline .btn.primary,.offline .btn.danger{opacity:.55}
+.local-status.error b{color:#c0392b}
+#logoutBtn{margin:8px 0 4px;width:100%}
+#loginBackdrop{z-index:1000}
+.report-card small{display:block;margin-top:4px;font-size:12px;opacity:.7}
+.toast{max-width:min(560px,calc(100vw - 44px))}
