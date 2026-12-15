@@ -53,7 +53,8 @@ function sanitizeState(raw){
   if(!boxes.length)boxes.push({id:1,name:"Caixa 01"});
   const r=isObj(raw.rawStock)?raw.rawStock:{};
   const rawStock={...r,purchased:Math.max(0,sNum(r.purchased,0)),activatedUnused:Math.max(0,sNum(r.activatedUnused,0)),movements:(Array.isArray(r.movements)?r.movements:[]).filter(isObj).map(m=>({...m,action:sText(m.action),date:sText(m.date),quantity:sNum(m.quantity,0),purchased:sNum(m.purchased,0),activatedUnused:sNum(m.activatedUnused,0)}))};
-  const compartmentLabels=isObj(raw.compartmentLabels)?Object.fromEntries(Object.entries(raw.compartmentLabels).filter(([k,v])=>/^\\d+$/.test(k)&&typeof v==="string").map(([k,v])=>[k,v.trim().slice(0,40)]).filter(([,v])=>v)):{};\n  return{chips,moves,boxes,compartmentLabels,rawStock,postits:Array.isArray(raw.postits)?raw.postits:[]}}
+  const compartmentLabels=isObj(raw.compartmentLabels)?Object.fromEntries(Object.entries(raw.compartmentLabels).filter(([k,v])=>/^\d+$/.test(k)&&typeof v==="string").map(([k,v])=>[k,v.trim().slice(0,40)]).filter(([,v])=>v)):{};
+  return{chips,moves,boxes,compartmentLabels,rawStock,postits:Array.isArray(raw.postits)?raw.postits:[]}}
 function load(){try{const d=JSON.parse(localStorage.getItem(KEY));return isObj(d)?sanitizeState(d):emptyState()}catch{return emptyState()}}
 var serverVersion=0,authRequired=false,saveChain=Promise.resolve(),saveEpoch=0,allowShrinkNext=false,toastTimer=0,holdToasts=0,heldToast=null,discardHeld=false,lastSavedJson="";
 function saveLocal(){try{localStorage.setItem(KEY,JSON.stringify(db))}catch{}}
