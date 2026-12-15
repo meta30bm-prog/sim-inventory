@@ -1,10 +1,13 @@
 const KEY="sim-inventory-web-v1";
 const $=id=>document.getElementById(id);
+// Camada de armazenamento resiliente: evita que bloqueios do navegador derrubem a aplicação.
+const safeStorage=(()=>{const volatile=new Map();return{get(key){try{const value=window.localStorage.getItem(key);if(value!==null)volatile.set(key,value);return value??volatile.get(key)??null}catch{return volatile.get(key)??null}},set(key,value){const text=String(value);volatile.set(key,text);try{window.localStorage.setItem(key,text);return true}catch{return false}},remove(key){volatile.delete(key);try{window.localStorage.removeItem(key);return true}catch{return false}}}})();
+
 const weekdays=["SEG","TER","QUA","QUI","SEX","SAB","DOM"];
 const shifts=["Manhã","Tarde","Noite","Suporte"];
 const PAGE_KEY="sim-inventory-current-page-v1";
 const validPages=["dashboard","inventory","chips","boxes","search","moves","reports"];
-let db=load(),page=validPages.includes(localStorage.getItem(PAGE_KEY))?localStorage.getItem(PAGE_KEY):"dashboard",selectedComp=4,selectedPosition=1,searchTerm="",cloudReady=false;
+let db=load(),page=validPages.includes(safeStorage.get(PAGE_KEY))?safeStorage.get(PAGE_KEY):"dashboard",selectedComp=4,selectedPosition=1,searchTerm="",cloudReady=false;
 const THEME_KEY="sim-inventory-theme-v1";
 function applyTheme(theme){
   const dark=theme==="dark";
@@ -14,10 +17,10 @@ function applyTheme(theme){
 }
 function toggleTheme(){
   const next=document.body.classList.contains("dark-theme")?"light":"dark";
-  localStorage.setItem(THEME_KEY,next);
+  safeStorage.set(THEME_KEY,next);
   applyTheme(next);
 }
-applyTheme(localStorage.getItem(THEME_KEY)||"light");
+applyTheme(safeStorage.get(THEME_KEY)||"light");
 
 function ensureRawStock(){if(!db.rawStock)db.rawStock={purchased:0,activatedUnused:0,movements:[]};if(!Number.isFinite(Number(db.rawStock.purchased)))db.rawStock.purchased=0;if(!Number.isFinite(Number(db.rawStock.activatedUnused)))db.rawStock.activatedUnused=0;if(!Array.isArray(db.rawStock.movements))db.rawStock.movements=[]}ensureRawStock();
 let compartments=[];
@@ -57,9 +60,9 @@ function sanitizeState(raw){
   const rawStock={...r,purchased:Math.max(0,sNum(r.purchased,0)),activatedUnused:Math.max(0,sNum(r.activatedUnused,0)),movements:(Array.isArray(r.movements)?r.movements:[]).filter(isObj).map(m=>({...m,action:sText(m.action),date:sText(m.date),quantity:sNum(m.quantity,0),purchased:sNum(m.purchased,0),activatedUnused:sNum(m.activatedUnused,0)}))};
   const compartmentLabels=isObj(raw.compartmentLabels)?Object.fromEntries(Object.entries(raw.compartmentLabels).filter(([k,v])=>/^\d+$/.test(k)&&typeof v==="string").map(([k,v])=>[k,v.trim().slice(0,40)]).filter(([,v])=>v)):{};
   return{chips,moves,boxes,compartmentLabels,rawStock,postits:Array.isArray(raw.postits)?raw.postits:[]}}
-function load(){try{const d=JSON.parse(localStorage.getItem(KEY));return isObj(d)?sanitizeState(d):emptyState()}catch{return emptyState()}}
+function load(){try{const d=JSON.parse(safeStorage.get(KEY));return isObj(d)?sanitizeState(d):emptyState()}catch{return emptyState()}}
 var serverVersion=0,authRequired=false,saveChain=Promise.resolve(),saveEpoch=0,allowShrinkNext=false,toastTimer=0,holdToasts=0,heldToast=null,discardHeld=false,lastSavedJson="";
-function saveLocal(){try{localStorage.setItem(KEY,JSON.stringify(db))}catch{}}
+function saveLocal(){try{safeStorage.set(KEY,JSON.stringify(db))}catch{}}
 function requireCloud(){if(cloudReady)return true;showToast("Sem conexão com o banco de dados: edição bloqueada para não perder dados. Recarregue a página.",7000,true);return false}
 // O toast de sucesso que vem logo depois de save() fica retido até o servidor confirmar; se falhar, é descartado.
 function save(){
@@ -108,7 +111,7 @@ function setCloudStatus(message,isError){
   const lb=$("logoutBtn");if(lb)lb.hidden=!authRequired;
 }
 function needLogin(msg){
-  cloudReady=false;authRequired=true;db=emptyState();rebuildCompartments();try{localStorage.removeItem(KEY)}catch{}
+  cloudReady=false;authRequired=true;db=emptyState();rebuildCompartments();try{safeStorage.remove(KEY)}catch{}
   document.body.classList.add("offline");$("loginBackdrop").hidden=false;$("loginError").textContent=msg||"";
   setCloudStatus("Acesso protegido — entre com a senha");render();
   const pw=$("loginPassword");if(pw)pw.focus();
@@ -152,7 +155,7 @@ function createBox(){if(!requireCloud())return;
 }
 function chipComp(c){return c.compartmentId?compName(c.compartmentId):"—"}
 function stats(){return{total:db.chips.length,na:db.chips.filter(c=>c.stock==="nao_ativado").length,act:db.chips.filter(c=>c.stock==="ativado").length,used:db.chips.filter(c=>c.stock==="utilizado").length,uncat:db.chips.filter(c=>c.stock==="utilizado"&&!c.compartmentId).length}}
-function setPage(p){if(!validPages.includes(p))p="dashboard";page=p;localStorage.setItem(PAGE_KEY,p);document.querySelectorAll(".nav-item").forEach(b=>b.classList.toggle("active",b.dataset.page===p));$("sidebar").classList.remove("open");render()}
+function setPage(p){if(!validPages.includes(p))p="dashboard";page=p;safeStorage.set(PAGE_KEY,p);document.querySelectorAll(".nav-item").forEach(b=>b.classList.toggle("active",b.dataset.page===p));$("sidebar").classList.remove("open");render()}
 function header(title){$("pageTitle").textContent=title;$("crumb").textContent=title.toLocaleUpperCase("pt-BR")}
 function statCard(label,value,icon,note){return `<div class="stat"><div class="stat-top"><span>${label}</span><span class="stat-icon">${icon}</span></div><strong>${esc(value)}</strong><small>${note}</small></div>`}
 function dashboard(){const s=stats(),r=db.rawStock,withOwner=db.chips.filter(c=>String(c.owner||"").trim()).length,alerts=[];if(r.purchased<30)alerts.push("Comprados sem uso: "+r.purchased+" unidade(s)");if(r.activatedUnused<30)alerts.push("Ativados sem dono: "+r.activatedUnused+" unidade(s)");return `
