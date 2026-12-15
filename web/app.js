@@ -2,7 +2,9 @@ const KEY="sim-inventory-web-v1";
 const $=id=>document.getElementById(id);
 const weekdays=["SEG","TER","QUA","QUI","SEX","SAB","DOM"];
 const shifts=["Manhã","Tarde","Noite","Suporte"];
-const PAGE_KEY="sim-inventory-current-page-v1";\nconst validPages=["dashboard","inventory","chips","boxes","search","moves","reports"];\nlet db=load(),page=validPages.includes(localStorage.getItem(PAGE_KEY))?localStorage.getItem(PAGE_KEY):"dashboard",selectedComp=4,selectedPosition=1,searchTerm="",cloudReady=false;
+const PAGE_KEY="sim-inventory-current-page-v1";
+const validPages=["dashboard","inventory","chips","boxes","search","moves","reports"];
+let db=load(),page=validPages.includes(localStorage.getItem(PAGE_KEY))?localStorage.getItem(PAGE_KEY):"dashboard",selectedComp=4,selectedPosition=1,searchTerm="",cloudReady=false;
 const THEME_KEY="sim-inventory-theme-v1";
 function applyTheme(theme){
   const dark=theme==="dark";
