@@ -24,7 +24,7 @@ const required = [
   ["state sanitization retained", app.includes("function sanitizeState(")],
   ["cloud sync retained", app.includes("async function initializeCloud(") && app.includes("async function pushState(")],
   ["all main pages retained", ["dashboard","inventory","chips","boxes","search","moves","reports"].every(page => app.includes('"'+page+'"'))],
-  ["runtime error handling active", guard.includes("unhandledrejection") && guard.includes("window.addEventListener("error"")],
+  ["runtime error handling active", guard.includes("unhandledrejection") && guard.includes('window.addEventListener("error"')],
   ["main stylesheet non-empty", css.length > 1000]
 ];
 let failed = false;
