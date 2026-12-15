@@ -2,7 +2,7 @@ const KEY="sim-inventory-web-v1";
 const $=id=>document.getElementById(id);
 const weekdays=["SEG","TER","QUA","QUI","SEX","SAB","DOM"];
 const shifts=["Manhã","Tarde","Noite","Suporte"];
-let db=load(),page="dashboard",selectedComp=4,selectedPosition=1,searchTerm="",cloudReady=false;
+const PAGE_KEY="sim-inventory-current-page-v1";\nconst validPages=["dashboard","inventory","chips","boxes","search","moves","reports"];\nlet db=load(),page=validPages.includes(localStorage.getItem(PAGE_KEY))?localStorage.getItem(PAGE_KEY):"dashboard",selectedComp=4,selectedPosition=1,searchTerm="",cloudReady=false;
 const THEME_KEY="sim-inventory-theme-v1";
 function applyTheme(theme){
   const dark=theme==="dark";
@@ -150,7 +150,7 @@ function createBox(){if(!requireCloud())return;
 }
 function chipComp(c){return c.compartmentId?compName(c.compartmentId):"—"}
 function stats(){return{total:db.chips.length,na:db.chips.filter(c=>c.stock==="nao_ativado").length,act:db.chips.filter(c=>c.stock==="ativado").length,used:db.chips.filter(c=>c.stock==="utilizado").length,uncat:db.chips.filter(c=>c.stock==="utilizado"&&!c.compartmentId).length}}
-function setPage(p){page=p;document.querySelectorAll(".nav-item").forEach(b=>b.classList.toggle("active",b.dataset.page===p));$("sidebar").classList.remove("open");render()}
+function setPage(p){if(!validPages.includes(p))p="dashboard";page=p;localStorage.setItem(PAGE_KEY,p);document.querySelectorAll(".nav-item").forEach(b=>b.classList.toggle("active",b.dataset.page===p));$("sidebar").classList.remove("open");render()}
 function header(title){$("pageTitle").textContent=title;$("crumb").textContent=title.toLocaleUpperCase("pt-BR")}
 function statCard(label,value,icon,note){return `<div class="stat"><div class="stat-top"><span>${label}</span><span class="stat-icon">${icon}</span></div><strong>${esc(value)}</strong><small>${note}</small></div>`}
 function dashboard(){const s=stats(),r=db.rawStock,withOwner=db.chips.filter(c=>String(c.owner||"").trim()).length,alerts=[];if(r.purchased<30)alerts.push("Comprados sem uso: "+r.purchased+" unidade(s)");if(r.activatedUnused<30)alerts.push("Ativados sem dono: "+r.activatedUnused+" unidade(s)");return `
