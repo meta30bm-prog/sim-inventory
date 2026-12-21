@@ -49,6 +49,13 @@ test("navegação, persistência, tema e saída segura no Chromium",async()=>{
     await page.locator("#chipSearch").fill("11987654321");
     assert.equal(await page.locator("#chipsTable tbody tr").count(),1);
     await page.locator("#chipSearch").fill("");
+    const hostileSearch = String.fromCharCode(34) + "><img src=x onerror=" + String.fromCharCode(34) + "window.__searchXss=1" + String.fromCharCode(34) + ">";
+    await page.locator("#chipSearch").fill(hostileSearch);
+    await page.locator('[data-page="inventory"]').click();
+    await page.locator('[data-page="chips"]').click();
+    assert.equal(await page.locator("#content img[onerror]").count(),0);
+    assert.equal(await page.evaluate(()=>window.__searchXss),undefined);
+    await page.locator("#chipSearch").fill("");
     await page.getByRole("button",{name:/Abrir planilha de cadastro/}).click();
     await page.getByRole("heading",{name:"Planilha de chips"}).waitFor();
     for (const column of ["Número","Operadora","Responsável","ICCID","Estoque","Situação","Caixa","Compartimento","Posição","Observações"]) {
