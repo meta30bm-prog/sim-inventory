@@ -174,3 +174,103 @@ footer{font-size:10px}
   table,td{font-size:10px}
   th{font-size:9px}
 }
+
+
+/* Form controls — clearer hierarchy, comfortable hit areas and visible states. */
+:root{
+  --field-bg:#fff;
+  --field-border:#cbd5e2;
+  --field-text:#1b2940;
+  --field-placeholder:#8794a7;
+  --field-focus:rgba(40,104,215,.15);
+}
+body.dark-theme{
+  --field-bg:#14243a;
+  --field-border:#405570;
+  --field-text:#edf3fb;
+  --field-placeholder:#91a3ba;
+  --field-focus:rgba(119,170,255,.2);
+}
+input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="color"]),
+select,
+textarea{
+  box-sizing:border-box;
+  width:100%;
+  min-height:42px;
+  padding:10px 12px;
+  border:1px solid var(--field-border);
+  border-radius:8px;
+  background:var(--field-bg);
+  color:var(--field-text);
+  font:500 13px/1.4 "DM Sans",sans-serif;
+  letter-spacing:.05px;
+  box-shadow:0 1px 2px rgba(16,35,62,.035);
+  transition:border-color .16s ease,box-shadow .16s ease,background-color .16s ease;
+}
+textarea{min-height:104px;resize:vertical;padding:11px 12px}
+input::placeholder,textarea::placeholder{color:var(--field-placeholder);opacity:1}
+input:hover,select:hover,textarea:hover{border-color:#9eafc4}
+body.dark-theme input:hover,body.dark-theme select:hover,body.dark-theme textarea:hover{border-color:#6682a4}
+input:focus,select:focus,textarea:focus{
+  outline:none;
+  border-color:var(--primary);
+  box-shadow:0 0 0 3px var(--field-focus);
+}
+input:focus-visible,select:focus-visible,textarea:focus-visible{outline:none}
+input:disabled,select:disabled,textarea:disabled{
+  opacity:.58;cursor:not-allowed;background:var(--surface-3);box-shadow:none
+}
+input[readonly]{background:var(--surface-2);color:var(--text-2)}
+input[aria-invalid="true"],select[aria-invalid="true"],textarea[aria-invalid="true"],
+input:invalid:not(:placeholder-shown){
+  border-color:var(--danger);
+}
+input[aria-invalid="true"]:focus,select[aria-invalid="true"]:focus,textarea[aria-invalid="true"]:focus{
+  box-shadow:0 0 0 3px color-mix(in srgb,var(--danger) 16%,transparent)
+}
+label{display:inline-block;margin-bottom:6px;color:var(--text-2);font-size:12px;font-weight:650;line-height:1.35}
+.form-grid,.form-group,.field,.form-field{min-width:0}
+.form-grid label,.form-group label,.field label,.form-field label{display:block;margin:0 0 6px}
+.form-grid input,.form-grid select,.form-grid textarea{min-height:42px;font-size:13px;padding:10px 12px}
+.form-grid textarea{min-height:104px}
+input[type="search"]{padding-left:13px}
+input[type="number"]{font-variant-numeric:tabular-nums}
+input[type="date"],input[type="time"],input[type="datetime-local"]{min-width:0}
+select{
+  padding-right:36px;
+  cursor:pointer;
+  color-scheme:light;
+}
+body.dark-theme select{color-scheme:dark}
+select option{background:var(--field-bg);color:var(--field-text)}
+input[type="checkbox"],input[type="radio"]{
+  width:17px;height:17px;min-width:17px;min-height:17px;
+  margin:0 7px 0 0;accent-color:var(--primary);vertical-align:middle;cursor:pointer;
+}
+input[type="file"]{
+  box-sizing:border-box;width:100%;min-height:44px;padding:7px;
+  border:1px dashed var(--field-border);border-radius:8px;
+  background:var(--surface-2);color:var(--text-2);font:500 12px "DM Sans",sans-serif;
+}
+input[type="file"]::file-selector-button{
+  min-height:29px;margin-right:10px;padding:5px 10px;
+  border:1px solid var(--line-strong);border-radius:6px;
+  background:var(--surface);color:var(--text-2);
+  font:700 11px "DM Sans",sans-serif;cursor:pointer;
+}
+input[type="file"]::file-selector-button:hover{border-color:var(--primary);color:var(--primary)}
+input[type="color"]{width:44px;min-height:40px;padding:4px;border:1px solid var(--field-border);border-radius:8px;background:var(--field-bg)}
+.searchbox{position:relative}
+.searchbox input{min-height:42px;padding:10px 13px;border-radius:8px;font-size:13px}
+.select-filter{min-height:42px;padding:9px 34px 9px 12px;border-radius:8px;font-size:12px}
+.form-grid input:focus,.form-grid select:focus,.form-grid textarea:focus{border-color:var(--primary);box-shadow:0 0 0 3px var(--field-focus)}
+.form-hint,.field-hint,.input-hint,.help-text{display:block;margin-top:5px;color:var(--muted);font-size:11px;line-height:1.45}
+.form-error,.field-error,.input-error{display:block;margin-top:5px;color:var(--danger);font-size:11px;font-weight:600}
+.form-actions{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:8px;margin-top:14px}
+@media(max-width:700px){
+  input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="color"]),
+  select,textarea{min-height:44px;font-size:14px}
+  .form-grid input,.form-grid select,.form-grid textarea{min-height:44px;font-size:14px}
+  .searchbox input,.select-filter{min-height:44px;font-size:13px}
+  label{font-size:12px}
+}
