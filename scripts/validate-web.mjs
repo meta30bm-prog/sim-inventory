@@ -35,7 +35,9 @@ postcss.parse(css,{from:cssPath});
 if((css.match(/\{/g)||[]).length!==(css.match(/\}/g)||[]).length)throw new Error("Unbalanced CSS blocks");
 console.log("PASS: CSS parser and balanced rules");
 
-const requiredScriptMarkers=["function fetchWithTimeout(","const REQUIRED_BOOT_IDS=","function sanitizeState(","async function initializeCloud(","async function pushState(","function renderPage(","function render(){","unhandledrejection","If-Match"];
+const requiredScriptMarkers=["function fetchWithTimeout(","const REQUIRED_BOOT_IDS=","const UI_ACTIONS=","function dispatchUiAction(","function sanitizeState(","async function initializeCloud(","async function pushState(","function renderPage(","function render(){","unhandledrejection","If-Match","(function(){"];
 for(const marker of requiredScriptMarkers)if(!app.includes(marker))throw new Error("Missing resilience marker: "+marker);
+if(/on(click|change|input|submit)=/.test(app))throw new Error("Inline event handler found in JavaScript templates");
+console.log("PASS: no inline handlers; delegated action registry");
 console.log("PASS: runtime guards, sanitization and versioned cloud sync");
 console.log("SIM Inventory structural validation passed.");
