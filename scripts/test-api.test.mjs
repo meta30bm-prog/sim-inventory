@@ -160,6 +160,21 @@ test("API autenticada: cadastro, edição, movimentação, exclusão, conflito e
   assert.equal(finalState.data.state.moves.length, 1);
 });
 
+test("duas gravações concorrentes com a mesma versão: somente uma vence", async () => {
+  setSqlClientForTests(memoryDatabase());
+  const initial = await call(stateHandler, "PUT", "/api/state", initialState(), true, 0);
+  assert.equal(initial.status, 200);
+  const first = initialState(); first.chips[0].owner = "Edição A";
+  const second = initialState(); second.chips[0].owner = "Edição B";
+  const results = await Promise.all([
+    call(stateHandler, "PUT", "/api/state", first, true, 1),
+    call(stateHandler, "PUT", "/api/state", second, true, 1)
+  ]);
+  assert.deepEqual(results.map(result => result.status).sort(), [200, 409]);
+  const finalState = await call(stateHandler, "GET", "/api/state");
+  assert.ok(["Edição A", "Edição B"].includes(finalState.data.state.chips[0].owner));
+});
+
 test("a seção selecionada permanece após atualizar a página", async () => {
   const scriptPaths=["00-core-and-runtime.js","01-rendering-core.js","02-chip-imports.js","03-pages-and-reports.js","02-interactions.js"];
   const app=(await Promise.all(scriptPaths.map(path=>readFile(new URL("../web/scripts/"+path,import.meta.url),"utf8")))).join("\n");
