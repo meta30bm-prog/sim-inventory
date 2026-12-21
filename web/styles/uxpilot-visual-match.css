@@ -274,3 +274,64 @@ input[type="color"]{width:44px;min-height:40px;padding:4px;border:1px solid var(
   .searchbox input,.select-filter{min-height:44px;font-size:13px}
   label{font-size:12px}
 }
+
+
+/* Site-wide type scale: make all interface text easier to read. */
+html{font-size:17px}
+body{font-size:15px;line-height:1.55}
+body :where(p,li,dd,dt){font-size:inherit}
+.nav-label{font-size:11px;letter-spacing:.8px}
+.nav-item{font-size:13px;min-height:42px}
+.brand strong{font-size:17px}
+.brand small,.local-status b{font-size:12px}
+.local-status small,.version{font-size:11px}
+.topbar .eyebrow,.eyebrow{font-size:11px}
+.topbar h1{font-size:20px}
+.today{font-size:12px}
+.welcome h2,.dashboard-welcome h2,.chips-page-title h2{font-size:23px}
+.welcome p,.dashboard-welcome p,.chips-page-title p{font-size:14px}
+.btn{font-size:13px;min-height:39px;padding:9px 15px}
+.panel h3,.table-title,.box-card h3,.ux-dashboard-panel-head h3{font-size:15px}
+.panel-sub{font-size:13px}
+.stat-top{font-size:13px}
+.stat strong,.dashboard-kpis .stat strong{font-size:25px}
+.stat small{font-size:12px}
+table{font-size:13px}
+th{font-size:12px;padding:12px 13px}
+td{font-size:13px;padding:12px 13px}
+.searchbox input,.select-filter,.form-grid input,.form-grid select,.form-grid textarea{font-size:13px;min-height:42px}
+.form-grid label,label{font-size:13px}
+.pill{font-size:12px}
+.empty{font-size:14px}
+.chips-bulk-heading h3,.chips-list-heading h3{font-size:15px}
+.chips-bulk-copy p,.chips-bulk-meta,.chips-bulk-tag,.chips-list-heading p,.chips-count{font-size:12px}
+.comp,.position{font-size:12px}
+.report-card{font-size:13px}
+.report-card b{font-size:24px}
+.ux-dashboard-panel-head a,.ux-stock-alert-label,.ux-stock-alert-value{font-size:12px}
+.ux-stock-hint,.ux-box-occupancy-top,.ux-box-occupancy-top strong{font-size:11px}
+.ux-recent-moves table{font-size:12px}
+.ux-box-list-head h3,.ux-box-map-head h3{font-size:15px}
+.ux-box-map-head span,.ux-box-list-select strong{font-size:13px}
+.ux-box-list-select small{font-size:11px}
+.ux-compartment-grid .comp{font-size:13px;min-height:64px}
+.ux-compartment-grid .comp b{font-size:12px}
+.ux-box-legend{font-size:11px}
+.ux-box-detail .detail-head h3{font-size:16px}
+.ux-box-detail .comp-detail table{font-size:12px}
+.ux-report-card h3{font-size:15px}
+.ux-report-card p,.ux-report-summary span{font-size:12px}
+.ux-report-card .btn{font-size:12px}
+footer{font-size:11px}
+.form-hint,.field-hint,.input-hint,.help-text{font-size:12px}
+.form-error,.field-error,.input-error{font-size:12px}
+@media(max-width:700px){
+  body{font-size:14px}
+  .topbar h1{font-size:18px}
+  .welcome h2,.dashboard-welcome h2,.chips-page-title h2{font-size:21px}
+  .nav-item{font-size:14px;min-height:44px}
+  table,td{font-size:12px}
+  th{font-size:11px}
+  .ux-compartment-grid .comp{min-height:58px;font-size:12px}
+  .ux-compartment-grid .comp b{font-size:11px}
+}
