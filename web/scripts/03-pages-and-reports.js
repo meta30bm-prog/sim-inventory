@@ -60,6 +60,7 @@ function refreshBulkSheetOptions(){
   });
 }
 function refreshBulkSheetRowFields(event){if(event?.target?.matches?.('[data-column="box"],[data-column="compartment"],[data-column="position"]'))refreshBulkSheetOptions()}
+document.addEventListener("change",refreshBulkSheetRowFields);
 function removeBulkSheetRow(event){const row=event?.target?.closest("tr");if(row)row.remove();if(!$("bulkSheetRows")?.children.length)addBulkSheetRow()}
 function bulkSheetCsvCell(value){const s=String(value??"");return '"'+s.replace(/"/g,'""')+'"'}
 function submitBulkSheet(){if(!requireCloud())return;const rows=[...document.querySelectorAll("#bulkSheetRows tr")].map(tr=>BULK_SHEET_COLUMNS.map(([key])=>tr.querySelector('[data-column="'+key+'"]')?.value.trim()||""));const filled=rows.filter(row=>row.some(Boolean));if(!filled.length){showToast("Preencha pelo menos uma linha da planilha.");return}const csv=[BULK_SHEET_COLUMNS.map(([,label])=>bulkSheetCsvCell(label)).join(";"),...filled.map(row=>row.map(bulkSheetCsvCell).join(";"))].join("\r\n");processBulk(csv)}
