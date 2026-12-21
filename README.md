@@ -52,7 +52,7 @@ Cada chip pode guardar: conta e caixa (inbox) do FarolChat, link(s) rotativo(s) 
 
 ## Segurança, login e proteção dos dados
 
-**Estado atual: acesso público, sem senha** (decisão do dono do sistema; pode ser trocada a qualquer momento, sem novo código). O login já está pronto atrás de uma variável de ambiente e vem **desligado por padrão**.
+**Configuração de produção verificada em 21/12/2026: login obrigatório (`REQUIRE_AUTH=1`)**. As variáveis `ADMIN_PASSWORD`, `SESSION_SECRET` e `DATABASE_URL` estão cadastradas no ambiente Production da Vercel. No código, o login continua opcional e fica desligado quando `REQUIRE_AUTH` não é definido; mantenha-o ligado em produção para proteger o inventário e o histórico.
 
 ### Como ligar o login
 
