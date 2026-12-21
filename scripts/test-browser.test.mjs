@@ -39,6 +39,7 @@ test("as sete telas renderizam sem erro de execução",async()=>{
     button.click();
     await new Promise(resolve=>dom.window.setTimeout(resolve,0));
     assert.ok(document.querySelector("#content").textContent.trim().length>0,"conteúdo de "+page+" foi renderizado");
+    assert.equal(document.querySelectorAll("#content [onclick],#content [onchange],#content [oninput]").length,0,"ações da tela "+page+" usam delegação, não handlers inline");
   }
   assert.deepEqual(errors,[]);
   dom.window.close();
@@ -50,7 +51,7 @@ test("tema, navegação e abertura de cadastro continuam operacionais",async()=>
   document.querySelector("#themeToggle").click();
   assert.ok(document.body.classList.contains("dark-theme"));
   document.querySelector('[data-page="chips"]').click();
-  const create=document.querySelector("#content button[onclick*='openModal']");
+  const create=document.querySelector("#content button[data-action='openModal']");
   assert.ok(create,"ação de novo chip está disponível");
   create.click();
   assert.equal(document.querySelector("#modalBackdrop").hidden,false);
