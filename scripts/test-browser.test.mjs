@@ -26,7 +26,7 @@ async function boot({state=emptyState,blockStorage=false}={}){
     window.scrollTo=()=>{};
     window.requestAnimationFrame=callback=>window.setTimeout(callback,0);
   }});
-  for(const script of scripts)dom.window.eval(script);
+  for(const source of scripts){const element=dom.window.document.createElement("script");element.textContent=source;dom.window.document.body.appendChild(element);}
   await new Promise(resolve=>dom.window.setTimeout(resolve,30));
   return{dom,errors};
 }
@@ -65,7 +65,7 @@ test("o contrato de elementos obrigatórios é aplicado antes da inicialização
   const altered=html.replace('id="content"','id="content-renamed"');
   const dom=new JSDOM(altered,{url:"https://sim-inventory.test/",runScripts:"dangerously",pretendToBeVisual:true});
   let thrown=null;
-  try{for(const script of scripts)dom.window.eval(script)}catch(error){thrown=error}
+  try{dom.window.eval(scripts.join("\\n"))}catch(error){thrown=error}
   assert.ok(thrown);
   assert.match(thrown.message,/Estrutura HTML incompleta/);
   dom.window.close();
