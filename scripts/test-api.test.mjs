@@ -34,14 +34,14 @@ function memoryDatabase() {
       return [{ version }];
     }
     if (query.startsWith("WITH old AS")) {
-      const expected = values[2];
+      const expected = values[0];
       if (!current || version !== expected) return [];
       snapshots.push({
         id: nextSnapshot++, version, saved_at: new Date(),
         chips_count: current.chips.length, moves_count: current.moves.length,
         payload: structuredClone(current)
       });
-      current = JSON.parse(values[0]);
+      current = JSON.parse(values[1]);
       version += 1;
       return [{ version }];
     }
