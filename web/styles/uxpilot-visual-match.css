@@ -41,3 +41,15 @@ body.dark-theme .stock-ok{background:#123324;border-color:#286847;color:#a8e3bd}
 @media(max-width:900px){.content{padding:18px 16px 24px}.topbar{padding-inline:18px}.ux-dashboard-grid{grid-template-columns:1fr}.ux-box-layout{grid-template-columns:180px minmax(0,1fr)}.ux-report-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:700px){:root{--sidebar-width:0px}.sidebar{width:min(270px,84vw);transform:translateX(-105%);box-shadow:12px 0 30px rgba(0,0,0,.14)}.sidebar.open{transform:translateX(0)}.main{margin-left:0}.menu-btn{display:inline-grid;place-items:center;width:30px;height:30px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--text)}.topbar{min-height:58px;padding:8px 12px;gap:8px}.topbar h1{font-size:13px}.today{display:none}.content{padding:15px 11px 22px}.welcome{align-items:flex-start;flex-direction:column;gap:9px}.dashboard-kpis,.ux-stock-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.ux-dashboard-grid,.ux-stock-forms{grid-template-columns:1fr}.ux-box-layout{grid-template-columns:1fr}.ux-box-detail{grid-column:auto}.ux-compartment-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.ux-report-grid{grid-template-columns:1fr}.chips-bulk-card{align-items:flex-start;flex-direction:column}.toolbar{flex-wrap:wrap}.searchbox{flex-basis:100%}.report-cards{grid-template-columns:1fr}footer{padding:12px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+
+/* All-chips table toolbar mirrors the UX Pilot search/filter hierarchy. */
+.ux-chip-table-panel{padding:0}
+.ux-chip-toolbar{display:flex;align-items:center;gap:7px;padding:10px;border-bottom:1px solid var(--line);background:var(--surface)}
+.ux-chip-toolbar .searchbox{flex:1;min-width:230px}
+.ux-chip-toolbar .select-filter{min-width:145px;max-width:185px}
+.ux-chip-toolbar .chips-count{white-space:nowrap}
+#chipsTable .table-wrap{max-height:calc(100vh - 300px)}
+#chipsTable table.chip-actions{min-width:1080px}
+#chipsTable table.chip-actions th{position:sticky;top:0;z-index:1}
+@media(max-width:900px){.ux-chip-toolbar{flex-wrap:wrap}.ux-chip-toolbar .searchbox{flex-basis:100%}.ux-chip-toolbar .select-filter{flex:1;min-width:130px}}
+@media(max-width:700px){.chips-page-actions{display:flex;flex-wrap:wrap;gap:6px}.ux-chip-toolbar{padding:8px}.ux-chip-toolbar .searchbox{min-width:100%}#chipsTable .table-wrap{max-height:none}}
