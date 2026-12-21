@@ -41,15 +41,15 @@ if(/on(click|change|input|submit)=/.test(app))throw new Error("Inline event hand
 console.log("PASS: no inline handlers; delegated action registry");
 console.log("PASS: runtime guards, sanitization and versioned cloud sync");
 
-const registryMatch=app.match(/const UI_ACTIONS=\\{([\\s\\S]*?)\\n\\};/);
+const registryMatch=app.match(/const UI_ACTIONS=\{([\s\S]*?)\n\};/);
 if(!registryMatch)throw new Error("UI action registry not found");
-const registered=new Set([...registryMatch[1].matchAll(/[A-Za-z_$][\\w$]*(?=\\s*[,}])/g)].map(m=>m[0]));
+const registered=new Set([...registryMatch[1].matchAll(/[A-Za-z_$][\w$]*(?=\s*[,}])/g)].map(m=>m[0]));
 const declared=[...app.matchAll(/data-action="([^"]+)"/g)].map(m=>m[1]);
 const unregistered=[...new Set(declared)].filter(name=>!["clickTarget","updateChipSearch"].includes(name)&&!registered.has(name));
 if(unregistered.length)throw new Error("UI actions missing from registry: "+unregistered.join(", "));
 console.log("PASS: every delegated UI action is registered");
 
-for(const forbidden of [/\\beval\\s*\\(/,/new\\s+Function\\s*\\(/,/document\\.write\\s*\\(/])if(forbidden.test(app))throw new Error("Unsafe JavaScript execution primitive detected: "+forbidden);
+for(const forbidden of [/\beval\s*\(/,/new\s+Function\s*\(/,/document\.write\s*\(/])if(forbidden.test(app))throw new Error("Unsafe JavaScript execution primitive detected: "+forbidden);
 console.log("PASS: no eval, Function constructor or document.write");
 
 console.log("SIM Inventory structural validation passed.");
