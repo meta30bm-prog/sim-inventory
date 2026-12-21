@@ -46,7 +46,7 @@ test("navegação, persistência, tema e saída segura no Chromium",async()=>{
     await page.getByRole("button",{name:/Abrir planilha de cadastro/}).click();
     await page.getByRole("heading",{name:"Planilha de chips"}).waitFor();
     for (const column of ["Número","Operadora","Responsável","ICCID","Estoque","Situação","Caixa","Compartimento","Posição","Observações"]) {
-      await page.getByRole("columnheader",{name:column}).waitFor();
+      await page.locator("#bulkSheetBackdrop").getByRole("columnheader",{name:column}).waitFor();
     }
     await page.getByRole("button",{name:"＋ Adicionar linha"}).click();
     assert.equal(await page.locator("#bulkSheetRows tr").count(),6);
