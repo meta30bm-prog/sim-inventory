@@ -3,7 +3,7 @@ import { spawnSync } from "node:child_process";
 import { parse } from "parse5";
 import postcss from "postcss";
 const scriptPaths=["web/scripts/00-core-and-runtime.js","web/scripts/01-rendering-core.js","web/scripts/02-chip-imports.js","web/scripts/03-pages-and-reports.js","web/scripts/02-interactions.js"];
-const cssPaths=["web/styles/base-dashboard.css","web/styles/theme-and-tables.css","web/styles/features-and-resilience.css"];
+const cssPaths=["web/styles/base-dashboard.css","web/styles/theme-and-tables.css","web/styles/features-and-resilience.css","web/styles/uxpilot-redesign.css"];
 const [html,...assets]=await Promise.all(["web/index.html",...scriptPaths,...cssPaths].map(p=>readFile(p,"utf8")));
 const scripts=assets.slice(0,scriptPaths.length),styles=assets.slice(scriptPaths.length),app=scripts.join("\n");
 for(const path of scriptPaths){const r=spawnSync(process.execPath,["--check",path],{encoding:"utf8"});if(r.status!==0){console.error(r.stderr||r.stdout);process.exit(r.status||1)}}
