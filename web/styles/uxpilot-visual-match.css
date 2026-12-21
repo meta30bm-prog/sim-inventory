@@ -53,3 +53,11 @@ body.dark-theme .stock-ok{background:#123324;border-color:#286847;color:#a8e3bd}
 #chipsTable table.chip-actions th{position:sticky;top:0;z-index:1}
 @media(max-width:900px){.ux-chip-toolbar{flex-wrap:wrap}.ux-chip-toolbar .searchbox{flex-basis:100%}.ux-chip-toolbar .select-filter{flex:1;min-width:130px}}
 @media(max-width:700px){.chips-page-actions{display:flex;flex-wrap:wrap;gap:6px}.ux-chip-toolbar{padding:8px}.ux-chip-toolbar .searchbox{min-width:100%}#chipsTable .table-wrap{max-height:none}}
+
+/* Movement filters */
+.ux-moves-toolbar{display:flex;align-items:center;gap:7px;padding:10px;border-bottom:1px solid var(--line);background:var(--surface)}
+.ux-moves-toolbar .searchbox{flex:1;min-width:220px}
+.ux-moves-toolbar .select-filter{min-width:140px}
+.ux-move-row[hidden]{display:none}
+@media(max-width:900px){.ux-moves-toolbar{flex-wrap:wrap}.ux-moves-toolbar .searchbox{flex-basis:100%}.ux-moves-toolbar .select-filter{flex:1}}
+@media(max-width:700px){.ux-moves-toolbar{padding:8px}.ux-moves-toolbar .searchbox{min-width:100%}}
