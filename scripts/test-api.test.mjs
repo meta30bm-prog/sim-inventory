@@ -161,7 +161,7 @@ test("API autenticada: cadastro, edição, movimentação, exclusão, conflito e
 });
 
 test("a seção selecionada permanece após atualizar a página", async () => {
-  const app = await readFile(new URL("../web/app.js", import.meta.url), "utf8");
+  const app = await readFile(new URL("../web/script.js", import.meta.url), "utf8");
   assert.match(app, /const PAGE_KEY="sim-inventory-current-page-v1"/);
   assert.match(app, /safeStorage\.get\(PAGE_KEY\)/);
   assert.match(app, /safeStorage\.set\(PAGE_KEY,p\)/);
