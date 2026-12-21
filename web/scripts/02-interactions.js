@@ -80,7 +80,7 @@ db=clean;rebuildCompartments();allowShrinkNext=true;save();render();showToast("B
 const UI_ACTIONS={addBulkSheetRow,closeBulkSheet,openBulkSheet,removeBulkSheetRow,submitBulkSheet,
   applySearchFilters,clearSearchFilters,closeBulkTransferMenu,createBox,deleteBox,
   exportBackup,exportCSV,importBulkText,loadHistory,moveBox,moveSelectedChips,
-  openBulkTransferMenu,openComp,openModal,openModalForComp,renameComp,selectPosition,
+  openBulkTransferMenu,openComp,openModal,openModalForComp,renameComp,selectPosition,uxApplyMoveFilters,uxSelectBox,
   setPage,setSearchMode,toggleBoxActions,toggleSearchFilters,refreshBulkMoveDestinationBlocks,
   refreshBulkMoveList,toggleAllBulkMove,toggleBulkMoveBlock,updateBulkMoveCount,refreshTable,
   runSearch,importBackup,importBulkFile,importFarol
