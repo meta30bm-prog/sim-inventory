@@ -61,3 +61,45 @@ body.dark-theme .stock-ok{background:#123324;border-color:#286847;color:#a8e3bd}
 .ux-move-row[hidden]{display:none}
 @media(max-width:900px){.ux-moves-toolbar{flex-wrap:wrap}.ux-moves-toolbar .searchbox{flex-basis:100%}.ux-moves-toolbar .select-filter{flex:1}}
 @media(max-width:700px){.ux-moves-toolbar{padding:8px}.ux-moves-toolbar .searchbox{min-width:100%}}
+
+
+/* Compartments: restore shift colors in both themes and improve readability. */
+.ux-box-map-head h3{font-size:13px!important}
+.ux-box-map-head span{font-size:10px}
+.ux-compartment-grid{gap:7px}
+.ux-compartment-grid .comp{
+  min-height:56px;
+  padding:8px 5px;
+  gap:5px;
+  font-size:11px;
+  font-weight:750;
+  line-height:1.25;
+  border-width:1px;
+}
+.ux-compartment-grid .comp b{font-size:10px;font-weight:700}
+.ux-compartment-grid .comp.shift-0{background:#fff7d8;border-color:#e2b94d;color:#72530a}
+.ux-compartment-grid .comp.shift-1{background:#e6f4ff;border-color:#71b7e8;color:#15577f}
+.ux-compartment-grid .comp.shift-2{background:#f0eaff;border-color:#9b83d4;color:#513b82}
+.ux-compartment-grid .comp.shift-3{background:#ffedf5;border-color:#e78db4;color:#7d3154}
+.ux-compartment-grid .comp.selected{outline:2px solid var(--primary);outline-offset:1px;box-shadow:0 0 0 2px color-mix(in srgb,var(--primary) 14%,transparent)}
+.ux-compartment-grid .comp.selected.shift-0{background:#ffefb0;color:#654700}
+.ux-compartment-grid .comp.selected.shift-1{background:#cceaff;color:#104d72}
+.ux-compartment-grid .comp.selected.shift-2{background:#dfd2ff;color:#46316f}
+.ux-compartment-grid .comp.selected.shift-3{background:#ffd7e8;color:#702847}
+.ux-box-legend{gap:12px;font-size:9px}
+.ux-box-legend i{width:8px;height:8px}
+body.dark-theme .ux-compartment-grid .comp.shift-0{background:#493b1b;border-color:#b99435;color:#ffe4a0}
+body.dark-theme .ux-compartment-grid .comp.shift-1{background:#173b54;border-color:#4e9bc8;color:#b9e4ff}
+body.dark-theme .ux-compartment-grid .comp.shift-2{background:#34294f;border-color:#8970c5;color:#d9caff}
+body.dark-theme .ux-compartment-grid .comp.shift-3{background:#49283b;border-color:#c8759d;color:#ffd0e4}
+body.dark-theme .ux-compartment-grid .comp.selected.shift-0{background:#5b481e;color:#ffedbd}
+body.dark-theme .ux-compartment-grid .comp.selected.shift-1{background:#1c4a68;color:#d4efff}
+body.dark-theme .ux-compartment-grid .comp.selected.shift-2{background:#443464;color:#e8dcff}
+body.dark-theme .ux-compartment-grid .comp.selected.shift-3{background:#5a3048;color:#ffe0ed}
+body.dark-theme .ux-compartment-grid .comp b{color:inherit;opacity:.88}
+@media(max-width:700px){
+  .ux-compartment-grid{gap:6px}
+  .ux-compartment-grid .comp{min-height:52px;font-size:10px}
+  .ux-compartment-grid .comp b{font-size:9px}
+  .ux-box-legend{font-size:9px}
+}
