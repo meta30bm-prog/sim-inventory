@@ -42,7 +42,12 @@ test("navegação, persistência, tema e saída segura no Chromium",async()=>{
     await page.locator('[data-page="chips"]').click();
     await page.locator("#content").getByRole("heading",{name:"Todos os chips"}).waitFor();
     assert.equal(await page.locator("#chipsTable tbody tr").count(),1);
-    assert.equal(await page.locator("#chipCount").innerText(),"1 chips");
+    assert.equal(await page.locator("#chipCount").innerText(),"1 chip");
+    await page.locator("#chipSearch").fill("nao-existe");
+    assert.equal(await page.locator("#chipsTable tbody tr").count(),0);
+    await page.locator("#chipSearch").fill("11987654321");
+    assert.equal(await page.locator("#chipsTable tbody tr").count(),1);
+    await page.locator("#chipSearch").fill("");
     await page.getByRole("button",{name:/Abrir planilha de cadastro/}).click();
     await page.getByRole("heading",{name:"Planilha de chips"}).waitFor();
     for (const column of ["Número","Operadora","Responsável","ICCID","Estoque","Situação","Caixa","Compartimento","Posição","Observações"]) {
@@ -70,6 +75,10 @@ test("navegação, persistência, tema e saída segura no Chromium",async()=>{
     await page.reload({waitUntil:"domcontentloaded"});
     await page.locator("#content").getByRole("heading",{name:"Todos os chips"}).waitFor();
     assert.equal(await page.locator("body").evaluate(el=>el.classList.contains("dark-theme")),true);
+    await page.setViewportSize({width:390,height:844});
+    await page.locator('#menuBtn').click();
+    await page.locator('[data-page="chips"]').click();
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth),"mobile layout has no page-level horizontal overflow");
     assert.deepEqual(pageErrors,[]);
   }finally{
     await browser.close();
