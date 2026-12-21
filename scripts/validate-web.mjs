@@ -23,7 +23,7 @@ const required = [
   ["all main pages retained", ["dashboard","inventory","chips","boxes","search","moves","reports"].every(page => app.includes('"'+page+'"'))],
   ["runtime rejection handling active", app.includes("unhandledrejection")],
   ["main stylesheet non-empty", css.length > 1000],
-  ["exactly three frontend assets referenced", (html.match(/<script\\b/g)||[]).length === 1 && (html.match(/rel="stylesheet"/g)||[]).length === 1]
+  ["exactly three frontend assets referenced", (html.match(/<script\b/g)||[]).length === 1 && (html.match(/rel="stylesheet"/g)||[]).length === 1]
 ];
 let failed = false;
 for (const [name, ok] of required) {
