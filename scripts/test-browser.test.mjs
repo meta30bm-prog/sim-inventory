@@ -13,7 +13,8 @@ async function boot({state=emptyState,blockStorage=false}={}){
   virtualConsole.on("jsdomError",error=>errors.push(error.message));
   virtualConsole.on("error",(...args)=>errors.push(args.join(" ")));
   const dom=new JSDOM(html,{url:"https://sim-inventory.test/",runScripts:"dangerously",pretendToBeVisual:true,virtualConsole,beforeParse(window){
-    if(blockStorage)Object.defineProperty(window,"localStorage",{configurable:true,get(){throw new Error("Storage blocked by browser policy")}});\n    window.fetch=async(url,options={})=>{
+    if(blockStorage)Object.defineProperty(window,"localStorage",{configurable:true,get(){throw new Error("Storage blocked by browser policy")}});
+    window.fetch=async(url,options={})=>{
       if(String(url).includes("/api/state"))return{ok:true,status:200,json:async()=>({state:structuredClone(state),version:1,authRequired:false})};
       if(String(url).includes("/api/session"))return{ok:true,status:200,json:async()=>({ok:true})};
       if(String(url).includes("/api/history"))return{ok:true,status:200,json:async()=>({snapshots:[]})};
