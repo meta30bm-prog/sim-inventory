@@ -19,7 +19,7 @@ function bulkSheetSelectOptions(key){
     stock:[["utilizado","Utilizado"]],
     status:[["","Selecionar"],["disponivel","Disponível"],["em_uso","Em uso"],["bloqueado","Bloqueado"],["retirado","Retirado"]],
     box:[["","Selecionar caixa"],...db.boxes.map(b=>[String(b.name),String(b.name)])],
-    compartment:[["","Selecionar compartimento"],...compartments.map(c=>[String(c.label),String(c.label),String(c.boxId)])],
+    compartment:[["","Selecionar compartimento"],...compartments.map(c=>[String(c.label),String(compDisplayName(c)),String(c.boxId)])],
     position:[["","Automática"],...Array.from({length:40},(_,i)=>[String(i+1),String(i+1).padStart(2,"0")])]
   };
   return (opts[key]||[]).map(o=>'<option value="'+esc(o[0])+'"'+(o[2]?' data-box="'+esc(o[2])+'"':'')+'>'+esc(o[1])+'</option>').join("");
