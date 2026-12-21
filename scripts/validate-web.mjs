@@ -2,54 +2,29 @@ import { readFile } from "node:fs/promises";
 import { spawnSync } from "node:child_process";
 import { parse } from "parse5";
 import postcss from "postcss";
-
-const htmlPath="web/index.html",jsPath="web/script.js",cssPath="web/style.css";
-const [html,app,css]=await Promise.all([htmlPath,jsPath,cssPath].map(path=>readFile(path,"utf8")));
-const jsCheck=spawnSync(process.execPath,["--check",jsPath],{encoding:"utf8"});
-if(jsCheck.status!==0){console.error(jsCheck.stderr||jsCheck.stdout);process.exit(jsCheck.status||1)}
-console.log("PASS: JavaScript syntax");
-
-const parseErrors=[];
-parse(html,{onParseError:error=>parseErrors.push(error)});
-if(parseErrors.length){for(const error of parseErrors)console.error("HTML:",error.code,error.startLine,error.startCol);throw new Error("HTML contains parser errors")}
-console.log("PASS: HTML parser");
-
-const ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(match=>match[1]);
-const duplicates=ids.filter((id,index)=>ids.indexOf(id)!==index);
-if(duplicates.length)throw new Error("Duplicate HTML IDs: "+[...new Set(duplicates)].join(", "));
-console.log("PASS: unique HTML IDs");
-
-const linkedScript=[...html.matchAll(/<script\b[^>]*src="([^"]+)"/g)].map(m=>m[1]);
-const linkedCss=[...html.matchAll(/<link\b[^>]*rel="stylesheet"[^>]*href="([^"]+)"/g)].map(m=>m[1]);
-if(linkedScript.length!==1||linkedScript[0]!=="./script.js")throw new Error("index.html must load only ./script.js");
-if(!linkedCss.includes("./style.css"))throw new Error("index.html must load ./style.css");
-if(/\son(?:click|change|input|submit)=/i.test(html))throw new Error("Inline event handler found in static HTML");
-console.log("PASS: frontend asset links and static event attributes");
-
-const requiredBoot=["sidebar","nav","content","pageTitle","crumb","today","themeToggle","menuBtn","modalBackdrop","chipForm","loginBackdrop","loginForm","toast","closeModal","cancelModal","boxSelect","compSelect","positionSelect","stock","logoutBtn","loginError","loginPassword","chipId","formError","modalTitle","phone","operator","owner","iccid","status","notes","farolAccount","farolInbox","farolLinks","bmName","bmId","banStatus","banDate","banNote"];
-const missingBoot=requiredBoot.filter(id=>!ids.includes(id));
-if(missingBoot.length)throw new Error("Required DOM contract IDs missing: "+missingBoot.join(", "));
-console.log("PASS: boot DOM contract");
-
-postcss.parse(css,{from:cssPath});
-if((css.match(/\{/g)||[]).length!==(css.match(/\}/g)||[]).length)throw new Error("Unbalanced CSS blocks");
-console.log("PASS: CSS parser and balanced rules");
-
-const requiredScriptMarkers=["function fetchWithTimeout(","const REQUIRED_BOOT_IDS=","const UI_ACTIONS=","function dispatchUiAction(","function sanitizeState(","async function initializeCloud(","async function pushState(","function renderPage(","function render(){","unhandledrejection","If-Match","(function(){"];
-for(const marker of requiredScriptMarkers)if(!app.includes(marker))throw new Error("Missing resilience marker: "+marker);
-if(/on(click|change|input|submit)=/.test(app))throw new Error("Inline event handler found in JavaScript templates");
-console.log("PASS: no inline handlers; delegated action registry");
-console.log("PASS: runtime guards, sanitization and versioned cloud sync");
-
-const registryMatch=app.match(/const UI_ACTIONS=\{([\s\S]*?)\n\};/);
-if(!registryMatch)throw new Error("UI action registry not found");
-const registered=new Set(registryMatch[1].split(/[\s,]+/).filter(Boolean));
-const declared=[...app.matchAll(/data-action="([^"]+)"/g)].map(m=>m[1]);
-const unregistered=[...new Set(declared)].filter(name=>!["clickTarget","updateChipSearch"].includes(name)&&!registered.has(name));
-if(unregistered.length)throw new Error("UI actions missing from registry: "+unregistered.join(", "));
-console.log("PASS: every delegated UI action is registered");
-
-for(const forbidden of [/\beval\s*\(/,/new\s+Function\s*\(/,/document\.write\s*\(/])if(forbidden.test(app))throw new Error("Unsafe JavaScript execution primitive detected: "+forbidden);
-console.log("PASS: no eval, Function constructor or document.write");
-
-console.log("SIM Inventory structural validation passed.");
+const scriptPaths=["web/scripts/00-core-and-runtime.js","web/scripts/01-rendering.js","web/scripts/02-interactions.js"];
+const cssPaths=["web/styles/base-dashboard.css","web/styles/theme-and-tables.css","web/styles/features-and-resilience.css"];
+const [html,...assets]=await Promise.all(["web/index.html",...scriptPaths,...cssPaths].map(p=>readFile(p,"utf8")));
+const scripts=assets.slice(0,scriptPaths.length),styles=assets.slice(scriptPaths.length),app=scripts.join("\n");
+for(const path of scriptPaths){const r=spawnSync(process.execPath,["--check",path],{encoding:"utf8"});if(r.status!==0){console.error(r.stderr||r.stdout);process.exit(r.status||1)}}
+console.log("PASS: JavaScript module syntax");
+const errors=[];parse(html,{onParseError:e=>errors.push(e)});if(errors.length)throw new Error("HTML parser errors: "+errors.map(e=>e.code).join(", "));
+const ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);if(ids.some((id,i)=>ids.indexOf(id)!==i))throw new Error("Duplicate HTML IDs");
+const linkedScripts=[...html.matchAll(/<script\b[^>]*src="([^"]+)"/g)].map(m=>"web/"+m[1].replace(/^\.\//,""));
+const linkedCss=[...html.matchAll(/<link\b[^>]*rel="stylesheet"[^>]*href="([^"]+)"/g)].map(m=>"web/"+m[1].replace(/^\.\//,""));
+if(JSON.stringify(linkedScripts)!==JSON.stringify(scriptPaths))throw new Error("Script modules missing, duplicated or out of order");
+if(JSON.stringify(linkedCss)!==JSON.stringify(cssPaths))throw new Error("CSS modules missing, duplicated or out of cascade order");
+if(/\son(?:click|change|input|submit)=/i.test(html))throw new Error("Inline HTML event handler found");
+const required=["sidebar","nav","content","pageTitle","crumb","today","themeToggle","menuBtn","modalBackdrop","chipForm","loginBackdrop","loginForm","toast","closeModal","cancelModal","boxSelect","compSelect","positionSelect","stock","logoutBtn","loginError","loginPassword","chipId","formError","modalTitle","phone","operator","owner","iccid","status","notes","farolAccount","farolInbox","farolLinks","bmName","bmId","banStatus","banDate","banNote"];
+if(required.some(id=>!ids.includes(id)))throw new Error("Required DOM boot ID missing");
+console.log("PASS: HTML parser, DOM contract and ordered asset references");
+for(let i=0;i<styles.length;i++){postcss.parse(styles[i],{from:cssPaths[i]});if((styles[i].match(/\{/g)||[]).length!==(styles[i].match(/\}/g)||[]).length)throw new Error("Invalid CSS blocks: "+cssPaths[i])}
+console.log("PASS: all CSS modules parse");
+for(const marker of ["function fetchWithTimeout(","const REQUIRED_BOOT_IDS=","const UI_ACTIONS=","function dispatchUiAction(","function sanitizeState(","async function initializeCloud(","async function pushState(","function renderPage(","function render(){","unhandledrejection","If-Match","(function(){"])if(!app.includes(marker))throw new Error("Missing resilience marker: "+marker);
+if(/on(click|change|input|submit)=/.test(app))throw new Error("Inline JS event handler found");
+const registry=app.match(/const UI_ACTIONS=\{([\s\S]*?)\n\};/);if(!registry)throw new Error("UI action registry missing");
+const registered=new Set(registry[1].split(/[\s,]+/).filter(Boolean)),declared=[...app.matchAll(/data-action="([^"]+)"/g)].map(m=>m[1]);
+const missing=[...new Set(declared)].filter(n=>!["clickTarget","updateChipSearch"].includes(n)&&!registered.has(n));if(missing.length)throw new Error("Unregistered UI actions: "+missing.join(", "));
+for(const re of [/\beval\s*\(/,/new\s+Function\s*\(/,/document\.write\s*\(/])if(re.test(app))throw new Error("Unsafe JS primitive: "+re);
+console.log("PASS: delegated actions, sanitization, runtime guards and cloud sync");
+console.log("SIM Inventory modular structural validation passed.");
