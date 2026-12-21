@@ -65,7 +65,7 @@ test("o contrato de elementos obrigatórios é aplicado antes da inicialização
   const altered=html.replace('id="content"','id="content-renamed"');
   const dom=new JSDOM(altered,{url:"https://sim-inventory.test/",runScripts:"dangerously",pretendToBeVisual:true});
   let thrown=null;
-  try{dom.window.eval(scripts.join("\\n"))}catch(error){thrown=error}
+  try{dom.window.eval(scripts.join("\n"))}catch(error){thrown=error}
   assert.ok(thrown);
   assert.match(thrown.message,/Estrutura HTML incompleta/);
   dom.window.close();
