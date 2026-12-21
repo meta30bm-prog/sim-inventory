@@ -10,7 +10,7 @@ const root = resolve(fileURLToPath(new URL("../web/", import.meta.url)));
 const mime = { ".html":"text/html; charset=utf-8", ".js":"text/javascript; charset=utf-8", ".css":"text/css; charset=utf-8", ".svg":"image/svg+xml" };
 const fixture = {
   chips:[{id:"e2e-1",phone:"11987654321",operator:"Vivo",owner:'<img src=x onerror="window.__xss=1">',stock:"utilizado",status:"disponivel",boxId:1,compartmentId:1,position:1}],
-  moves:[],boxes:[{id:1,name:"Caixa 01"}],compartmentLabels:{},
+  moves:[{id:"move-1",phone:"11987654321",action:"Cadastro",from:"—",to:"Caixa 01",date:new Date().toISOString()}],boxes:[{id:1,name:"Caixa 01"}],compartmentLabels:{},
   rawStock:{purchased:45,activatedUnused:32,movements:[]},postits:[]
 };
 
