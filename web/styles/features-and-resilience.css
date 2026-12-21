@@ -158,3 +158,33 @@ img,svg,video,canvas{max-width:100%}
 .bulk-sheet-footer>span{color:var(--muted,#64748b);font-size:11px}.bulk-sheet-footer>div{display:flex;gap:8px}
 body.bulk-sheet-open{overflow:hidden}
 @media(max-width:700px){.bulk-sheet-backdrop{padding:7px}.bulk-sheet-dialog{width:100%;max-height:96vh;border-radius:13px}.bulk-sheet-header{padding:16px}.bulk-sheet-footer{align-items:stretch;flex-direction:column}.bulk-sheet-footer>div{justify-content:flex-end}.bulk-entry-card{align-items:flex-start;flex-direction:column}}
+
+
+/* Planilha em lote: controles nativos e paleta consistente com o SIM Inventory */
+.bulk-sheet-table select.bulk-sheet-cell{appearance:auto;cursor:pointer}
+.bulk-sheet-table input.bulk-sheet-cell{appearance:none}
+.bulk-sheet-table select.bulk-sheet-cell:focus,.bulk-sheet-table input.bulk-sheet-cell:focus{outline:0;border-color:#4284e8;background:var(--surface,#fff);box-shadow:0 0 0 3px #4284e826}
+.bulk-sheet-table select.bulk-sheet-cell option{background:#fff;color:#26364c}
+.bulk-sheet-table select.bulk-sheet-cell:disabled{opacity:.55;cursor:not-allowed}
+.bulk-sheet-table tr:hover td{background:#f0f5fc}
+.bulk-sheet-table th:last-child,.bulk-sheet-table td:last-child{width:42px}
+.bulk-sheet-footer .btn{white-space:nowrap}
+body.dark-theme .bulk-sheet-backdrop{background:rgba(2,8,20,.82)}
+body.dark-theme .bulk-sheet-dialog{background:#142239;border-color:#344762;color:#e6edf8;box-shadow:0 24px 90px #000a}
+body.dark-theme .bulk-sheet-header,body.dark-theme .bulk-sheet-footer{background:#142239;border-color:#344762;color:#e6edf8}
+body.dark-theme .bulk-sheet-header p,body.dark-theme .bulk-sheet-footer>span{color:#9eacc1}
+body.dark-theme .bulk-sheet-toolbar{background:#1b2b44;border-color:#344762;color:#e6edf8}
+body.dark-theme .bulk-sheet-table th{background:#1b2b44;border-color:#344762;color:#d3deed}
+body.dark-theme .bulk-sheet-table td{background:#142239;border-color:#344762;color:#e6edf8}
+body.dark-theme .bulk-sheet-table tr:nth-child(even) td{background:#172840}
+body.dark-theme .bulk-sheet-table tr:hover td{background:#203552}
+body.dark-theme .bulk-sheet-cell{background:transparent;color:#e6edf8}
+body.dark-theme .bulk-sheet-cell::placeholder{color:#8193ad}
+body.dark-theme .bulk-sheet-table select.bulk-sheet-cell{background-color:#101c30;border-color:#405875;color:#e6edf8;color-scheme:dark}
+body.dark-theme .bulk-sheet-table select.bulk-sheet-cell option{background:#101c30;color:#e6edf8}
+body.dark-theme .bulk-sheet-table select.bulk-sheet-cell:focus,body.dark-theme .bulk-sheet-table input.bulk-sheet-cell:focus{background:#101c30;border-color:#6da2f3;box-shadow:0 0 0 3px #4284e833}
+body.dark-theme .bulk-sheet-close{background:#20334e;border-color:#405875;color:#e6edf8}
+body.dark-theme .bulk-sheet-remove{color:#ff9292}
+body.dark-theme .bulk-sheet-remove:hover{background:#492b36}
+body.dark-theme .bulk-sheet-footer .btn.secondary{background:#263954;border-color:#405875;color:#dce7f7}
+@media(max-width:700px){.bulk-sheet-footer>div{display:grid;grid-template-columns:1fr 1fr}.bulk-sheet-footer>div .btn{padding-inline:10px}}
