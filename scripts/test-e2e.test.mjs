@@ -40,6 +40,15 @@ test("navegação, persistência, tema e saída segura no Chromium",async()=>{
     assert.equal(await page.locator("#loginBackdrop").isVisible(),false);
     await page.locator('[data-page="chips"]').click();
     await page.getByRole("heading",{name:"Cadastro de chips"}).waitFor();
+    await page.getByRole("button",{name:/Abrir planilha de cadastro/}).click();
+    await page.getByRole("heading",{name:"Planilha de chips"}).waitFor();
+    for (const column of ["Número","Operadora","Responsável","ICCID","Estoque","Situação","Caixa","Compartimento","Posição","Observações"]) {
+      await page.getByRole("columnheader",{name:column}).waitFor();
+    }
+    await page.getByRole("button",{name:"＋ Adicionar linha"}).click();
+    assert.equal(await page.locator("#bulkSheetRows tr").count(),6);
+    await page.getByRole("button",{name:"Cancelar"}).click();
+
     assert.equal(await page.locator("#content").locator("img[onerror]").count(),0);
     assert.equal(await page.evaluate(()=>window.__xss),undefined);
     await page.locator("#themeToggle").click();
