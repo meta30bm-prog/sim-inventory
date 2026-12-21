@@ -13,7 +13,53 @@ function normalizeHeader(v){return String(v||"").normalize("NFD").replace(/[\u03
 const BULK_SHEET_COLUMNS=[["phone","Número"],["operator","Operadora"],["owner","Responsável"],["iccid","ICCID"],["stock","Estoque"],["status","Situação"],["box","Caixa"],["compartment","Compartimento"],["position","Posição"],["notes","Observações"]];
 function openBulkSheet(){const el=$("bulkSheetBackdrop");if(!el)return;el.hidden=false;document.body.classList.add("bulk-sheet-open");if(!$("bulkSheetRows")?.children.length)for(let i=0;i<5;i++)addBulkSheetRow();$("bulkSheetRows")?.querySelector("input")?.focus()}
 function closeBulkSheet(){const el=$("bulkSheetBackdrop");if(el)el.hidden=true;document.body.classList.remove("bulk-sheet-open")}
-function addBulkSheetRow(){const body=$("bulkSheetRows");if(!body)return;const index=body.children.length+1;const tr=document.createElement("tr");tr.className="bulk-sheet-row";tr.innerHTML=BULK_SHEET_COLUMNS.map(([key,label])=>'<td><input class="bulk-sheet-cell" data-column="'+key+'" aria-label="'+label+' — linha '+index+'" '+(key==="stock"?'value="Utilizado" ':'')+'placeholder="'+(key==="phone"?"DDD + número":key==="stock"?"Utilizado":key==="status"?"Disponível":"—")+'"></td>').join("")+'<td class="bulk-sheet-remove-cell"><button type="button" class="bulk-sheet-remove" aria-label="Remover linha '+index+'" data-action="removeBulkSheetRow" data-action-event="click" data-action-pass-event="true">×</button></td>';body.appendChild(tr)}
+function bulkSheetSelectOptions(key){
+  const opts={
+    operator:[["","Selecionar"],["Vivo","Vivo"],["Claro","Claro"],["TIM","TIM"],["Algar","Algar"],["Outra","Outra"]],
+    stock:[["utilizado","Utilizado"]],
+    status:[["","Selecionar"],["disponivel","Disponível"],["em_uso","Em uso"],["bloqueado","Bloqueado"],["retirado","Retirado"]],
+    box:[["","Selecionar caixa"],...db.boxes.map(b=>[String(b.name),String(b.name)])],
+    compartment:[["","Selecionar compartimento"],...compartments.map(c=>[String(c.label),String(c.label),String(c.boxId)])],
+    position:[["","Automática"],...Array.from({length:40},(_,i)=>[String(i+1),String(i+1).padStart(2,"0")])]
+  };
+  return (opts[key]||[]).map(o=>'<option value="'+esc(o[0])+'"'+(o[2]?' data-box="'+esc(o[2])+'"':'')+'>'+esc(o[1])+'</option>').join("");
+}
+function addBulkSheetRow(){
+  const body=$("bulkSheetRows");if(!body)return;
+  const index=body.children.length+1,tr=document.createElement("tr");tr.className="bulk-sheet-row";
+  tr.innerHTML=BULK_SHEET_COLUMNS.map(([key,label])=>{
+    const common='class="bulk-sheet-cell" data-column="'+key+'" aria-label="'+label+' — linha '+index+'"';
+    if(["operator","stock","status","box","compartment","position"].includes(key))return '<td><select '+common+'>'+bulkSheetSelectOptions(key)+'</select></td>';
+    return '<td><input '+common+' type="text" placeholder="'+(key==="phone"?"DDD + número":"—")+'"></td>';
+  }).join("")+'<td class="bulk-sheet-remove-cell"><button type="button" class="bulk-sheet-remove" aria-label="Remover linha '+index+'" data-action="removeBulkSheetRow" data-action-event="click" data-action-pass-event="true">×</button></td>';
+  body.appendChild(tr);refreshBulkSheetOptions();
+}
+function refreshBulkSheetOptions(){
+  const rows=[...document.querySelectorAll("#bulkSheetRows tr")];
+  rows.forEach((row)=>{
+    const box=row.querySelector('[data-column="box"]')?.value||"";
+    const comp=row.querySelector('[data-column="compartment"]');
+    if(comp){
+      [...comp.options].forEach(o=>{if(o.value)o.hidden=!!(box&&o.dataset.box!==String(db.boxes.find(b=>b.name===box)?.id||""))});
+      if(comp.selectedOptions[0]?.hidden)comp.value="";
+    }
+  });
+  rows.forEach((row)=>{
+    const box=row.querySelector('[data-column="box"]')?.value||"";
+    const comp=row.querySelector('[data-column="compartment"]')?.value||"";
+    const pos=row.querySelector('[data-column="position"]');
+    if(!pos)return;
+    const selectedComp=compartments.find(c=>c.label===comp&&(!box||Number(c.boxId)===Number(db.boxes.find(b=>b.name===box)?.id)));
+    [...pos.options].forEach(o=>{
+      if(!o.value)return;
+      const n=Number(o.value),occupied=selectedComp&&db.chips.some(ch=>Number(ch.compartmentId)===Number(selectedComp.id)&&Number(ch.position)===n&&ch.stock==="utilizado");
+      const duplicated=selectedComp&&rows.some(other=>other!==row&&other.querySelector('[data-column="box"]')?.value===box&&other.querySelector('[data-column="compartment"]')?.value===comp&&Number(other.querySelector('[data-column="position"]')?.value)===n);
+      o.disabled=!!(occupied||duplicated);
+    });
+    if(pos.selectedOptions[0]?.disabled)pos.value="";
+  });
+}
+function refreshBulkSheetRowFields(event){if(event?.target?.matches?.('[data-column="box"],[data-column="compartment"],[data-column="position"]'))refreshBulkSheetOptions()}
 function removeBulkSheetRow(event){const row=event?.target?.closest("tr");if(row)row.remove();if(!$("bulkSheetRows")?.children.length)addBulkSheetRow()}
 function bulkSheetCsvCell(value){const s=String(value??"");return '"'+s.replace(/"/g,'""')+'"'}
 function submitBulkSheet(){if(!requireCloud())return;const rows=[...document.querySelectorAll("#bulkSheetRows tr")].map(tr=>BULK_SHEET_COLUMNS.map(([key])=>tr.querySelector('[data-column="'+key+'"]')?.value.trim()||""));const filled=rows.filter(row=>row.some(Boolean));if(!filled.length){showToast("Preencha pelo menos uma linha da planilha.");return}const csv=[BULK_SHEET_COLUMNS.map(([,label])=>bulkSheetCsvCell(label)).join(";"),...filled.map(row=>row.map(bulkSheetCsvCell).join(";"))].join("\r\n");processBulk(csv)}
