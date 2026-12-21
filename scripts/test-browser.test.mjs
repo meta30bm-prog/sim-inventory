@@ -12,7 +12,7 @@ async function boot(){
   const errors=[];
   virtualConsole.on("jsdomError",error=>errors.push(error.message));
   virtualConsole.on("error",(...args)=>errors.push(args.join(" ")));
-  const dom=new JSDOM(html,{url:"https://sim-inventory.test/",runScripts:"outside-only",pretendToBeVisual:true,virtualConsole,beforeParse(window){
+  const dom=new JSDOM(html,{url:"https://sim-inventory.test/",runScripts:"dangerously",pretendToBeVisual:true,virtualConsole,beforeParse(window){
     window.fetch=async(url,options={})=>{
       if(String(url).includes("/api/state"))return{ok:true,status:200,json:async()=>({state:structuredClone(emptyState),version:1,authRequired:false})};
       if(String(url).includes("/api/session"))return{ok:true,status:200,json:async()=>({ok:true})};
@@ -60,7 +60,7 @@ test("tema, navegação e abertura de cadastro continuam operacionais",async()=>
 
 test("o contrato de elementos obrigatórios é aplicado antes da inicialização",async()=>{
   const altered=html.replace('id="content"','id="content-renamed"');
-  const dom=new JSDOM(altered,{url:"https://sim-inventory.test/",runScripts:"outside-only",pretendToBeVisual:true});
+  const dom=new JSDOM(altered,{url:"https://sim-inventory.test/",runScripts:"dangerously",pretendToBeVisual:true});
   let thrown=null;
   try{dom.window.eval(script)}catch(error){thrown=error}
   assert.ok(thrown);
