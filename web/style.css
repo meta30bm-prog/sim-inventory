@@ -186,3 +186,16 @@ table.chip-actions th:last-child{background:#fafbfd}
 body.dark-theme table.chip-actions td:last-child{background:#142239}
 body.dark-theme table.chip-actions th:last-child{background:#1b2b44}
 
+
+
+/* Camada de resiliência: acessibilidade, foco e contenção de overflow. */
+.skip-link{position:fixed;top:10px;left:10px;z-index:30000;padding:10px 14px;border-radius:8px;background:#17345f;color:#fff;font-weight:700;transform:translateY(-160%);transition:transform .15s}
+.skip-link:focus{transform:translateY(0)}
+:focus-visible{outline:3px solid #4d8df5;outline-offset:2px}
+button:disabled,[aria-disabled="true"]{cursor:not-allowed;opacity:.62}
+.main,.content,.panel,.table-panel,.box-card,.modal{min-width:0}
+.table-wrap,.table-panel{max-width:100%}
+img,svg,video,canvas{max-width:100%}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+@media(max-width:420px){.topbar h1{max-width:42vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.top-actions{gap:8px}.theme-toggle{flex:0 0 auto}.content{overflow-wrap:anywhere}}
