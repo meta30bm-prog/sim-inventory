@@ -6,8 +6,11 @@ on:
   pull_request:
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
-  syntax-and-smoke:
+  syntax-and-functional-tests:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -16,5 +19,8 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 20
-      - name: Check JavaScript syntax and required app features
-        run: node scripts/validate-web.mjs
+          cache: npm
+      - name: Install dependencies
+        run: npm install --ignore-scripts --no-audit --no-fund
+      - name: Run syntax, smoke and functional regression tests
+        run: npm run check
