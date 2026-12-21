@@ -42,6 +42,7 @@ test("navegação, persistência, tema e saída segura no Chromium",async()=>{
     await page.locator('[data-page="chips"]').click();
     await page.locator("#content").getByRole("heading",{name:"Todos os chips"}).waitFor();
     assert.equal(await page.locator("#chipsTable tbody tr").count(),1);
+    await page.locator("#bulkResult").waitFor();
     assert.equal(await page.locator("#chipCount").innerText(),"1 chip");
     await page.locator("#chipSearch").fill("nao-existe");
     assert.equal(await page.locator("#chipsTable tbody tr").count(),0);
@@ -61,6 +62,14 @@ test("navegação, persistência, tema e saída segura no Chromium",async()=>{
     await page.locator('.ux-box-layout').waitFor();
     await page.locator('.ux-compartment-grid .comp').first().waitFor();
     await page.locator('.ux-box-detail .position-grid').waitFor();
+    await page.locator('[data-page="moves"]').click();
+    assert.equal(await page.locator('.ux-move-row').count(),1);
+    await page.locator('#uxMoveSearch').fill('nao-encontrado');
+    assert.equal(await page.locator('.ux-move-row:visible').count(),0);
+    await page.locator('#uxMoveSearch').fill('');
+    await page.locator('#uxMoveType').selectOption('cadastro');
+    assert.equal(await page.locator('.ux-move-row:visible').count(),1);
+    await page.locator('#uxMoveType').selectOption('all');
     await page.locator('[data-page="inventory"]').click();
     await page.locator('#purchaseForm').waitFor();
     await page.locator('#stockDecreaseForm').waitFor();
