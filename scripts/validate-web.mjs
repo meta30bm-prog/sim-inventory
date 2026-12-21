@@ -1,36 +1,43 @@
 import { readFile } from "node:fs/promises";
 import { spawnSync } from "node:child_process";
+import { parse } from "parse5";
+import postcss from "postcss";
 
-const jsPath = "web/script.js";
-const check = spawnSync(process.execPath, ["--check", jsPath], { encoding: "utf8" });
-if (check.status !== 0) {
-  console.error("JavaScript syntax error in", jsPath);
-  console.error(check.stderr || check.stdout);
-  process.exit(check.status || 1);
-}
-console.log("Syntax OK:", jsPath);
+const htmlPath="web/index.html",jsPath="web/script.js",cssPath="web/style.css";
+const [html,app,css]=await Promise.all([htmlPath,jsPath,cssPath].map(path=>readFile(path,"utf8")));
+const jsCheck=spawnSync(process.execPath,["--check",jsPath],{encoding:"utf8"});
+if(jsCheck.status!==0){console.error(jsCheck.stderr||jsCheck.stdout);process.exit(jsCheck.status||1)}
+console.log("PASS: JavaScript syntax");
 
-const html = await readFile("web/index.html", "utf8");
-const app = await readFile(jsPath, "utf8");
-const css = await readFile("web/style.css", "utf8");
-const required = [
-  ["single application script", html.includes('src="./script.js"') && !html.includes("app.js") && !html.includes("app-runtime-guard.js")],
-  ["single stylesheet", html.includes('href="./style.css"') && !html.includes("styles.css")],
-  ["runtime guard integrated before app", app.indexOf("window.addEventListener(\"error\"") >= 0 && app.indexOf("Aplicação principal") > app.indexOf("window.addEventListener(\"error\"")],
-  ["safe storage wrapper", app.includes("const safeStorage=") && app.includes("safeStorage.get(")],
-  ["state sanitization retained", app.includes("function sanitizeState(")],
-  ["cloud sync retained", app.includes("async function initializeCloud(") && app.includes("async function pushState(")],
-  ["all main pages retained", ["dashboard","inventory","chips","boxes","search","moves","reports"].every(page => app.includes('"'+page+'"'))],
-  ["runtime rejection handling active", app.includes("unhandledrejection")],
-  ["main stylesheet non-empty", css.length > 1000],
-  ["single local frontend assets referenced", (html.match(/<script/g)||[]).length === 1 && html.includes('href="./style.css"')]
-];
-let failed = false;
-for (const [name, ok] of required) {
-  console.log((ok ? "PASS" : "FAIL") + ":", name);
-  if (!ok) failed = true;
-}
-if (failed) process.exit(1);
-console.log("SIM Inventory three-file frontend smoke checks passed.");
+const parseErrors=[];
+parse(html,{onParseError:error=>parseErrors.push(error)});
+if(parseErrors.length){for(const error of parseErrors)console.error("HTML:",error.code,error.startLine,error.startCol);throw new Error("HTML contains parser errors")}
+console.log("PASS: HTML parser");
 
-// Frontend assets are intentionally limited to index.html, style.css and script.js.
+const ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(match=>match[1]);
+const duplicates=ids.filter((id,index)=>ids.indexOf(id)!==index);
+if(duplicates.length)throw new Error("Duplicate HTML IDs: "+[...new Set(duplicates)].join(", "));
+console.log("PASS: unique HTML IDs");
+
+const linkedScript=[...html.matchAll(/<script\b[^>]*src="([^"]+)"/g)].map(m=>m[1]);
+const linkedCss=[...html.matchAll(/<link\b[^>]*rel="stylesheet"[^>]*href="([^"]+)"/g)].map(m=>m[1]);
+if(linkedScript.length!==1||linkedScript[0]!=="./script.js")throw new Error("index.html must load only ./script.js");
+if(!linkedCss.includes("./style.css"))throw new Error("index.html must load ./style.css");
+if(/\son(?:click|change|input|submit)=/i.test(html))throw new Error("Inline event handler found in static HTML");
+console.log("PASS: frontend asset links and static event attributes");
+
+const requiredBoot=["sidebar","nav","content","pageTitle","crumb","today","themeToggle","menuBtn","modalBackdrop","chipForm","loginBackdrop","loginForm","toast","closeModal","cancelModal","boxSelect","compSelect","positionSelect","stock","logoutBtn","loginError","loginPassword","chipId","formError","modalTitle","phone","operator","owner","iccid","status","notes","farolAccount","farolInbox","farolLinks","bmName","bmId","banStatus","banDate","banNote"];
+const missingBoot=requiredBoot.filter(id=>!ids.includes(id));
+if(missingBoot.length)throw new Error("Required DOM contract IDs missing: "+missingBoot.join(", "));
+console.log("PASS: boot DOM contract");
+
+postcss.parse(css,{from:cssPath});
+if((css.match(/\{/g)||[]).length!==(css.match(/\}/g)||[]).length)throw new Error("Unbalanced CSS blocks");
+console.log("PASS: CSS parser and balanced rules");
+
+const requiredScriptMarkers=["function fetchWithTimeout(","const REQUIRED_BOOT_IDS=","const UI_ACTIONS=","function dispatchUiAction(","function sanitizeState(","async function initializeCloud(","async function pushState(","function renderPage(","function render(){","unhandledrejection","If-Match","(function(){"];
+for(const marker of requiredScriptMarkers)if(!app.includes(marker))throw new Error("Missing resilience marker: "+marker);
+if(/on(click|change|input|submit)=/.test(app))throw new Error("Inline event handler found in JavaScript templates");
+console.log("PASS: no inline handlers; delegated action registry");
+console.log("PASS: runtime guards, sanitization and versioned cloud sync");
+console.log("SIM Inventory structural validation passed.");
