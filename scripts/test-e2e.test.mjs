@@ -37,9 +37,10 @@ test("navegação, persistência, tema e saída segura no Chromium",async()=>{
     await page.route("**/api/state",route=>route.fulfill({status:200,contentType:"application/json",body:JSON.stringify({state:fixture,version:1,authRequired:false})}));
     await page.goto("http://127.0.0.1:"+address.port+"/",{waitUntil:"domcontentloaded"});
     await page.getByRole("heading",{name:"Visão geral do estoque"}).waitFor();
+    assert.equal(await page.locator(".ux-dashboard-kpis .stat").count(),4);
     assert.equal(await page.locator("#loginBackdrop").isVisible(),false);
     await page.locator('[data-page="chips"]').click();
-    await page.getByRole("heading",{name:"Cadastro de chips"}).waitFor();
+    await page.getByRole("heading",{name:"Gerencie seus chips"}).waitFor();
     await page.getByRole("button",{name:/Abrir planilha de cadastro/}).click();
     await page.getByRole("heading",{name:"Planilha de chips"}).waitFor();
     for (const column of ["Número","Operadora","Responsável","ICCID","Estoque","Situação","Caixa","Compartimento","Posição","Observações"]) {
@@ -49,12 +50,23 @@ test("navegação, persistência, tema e saída segura no Chromium",async()=>{
     assert.equal(await page.locator("#bulkSheetRows tr").count(),6);
     await page.getByRole("button",{name:"Cancelar"}).click();
 
+    await page.locator('[data-page="boxes"]').click();
+    await page.locator('.ux-box-layout').waitFor();
+    await page.locator('.ux-compartment-grid .comp').first().waitFor();
+    await page.locator('.ux-box-detail .position-grid').waitFor();
+    await page.locator('[data-page="inventory"]').click();
+    await page.locator('#purchaseForm').waitFor();
+    await page.locator('#stockDecreaseForm').waitFor();
+    await page.locator('[data-page="reports"]').click();
+    assert.equal(await page.locator('.ux-report-grid .ux-report-card').count(),3);
+    await page.locator('[data-page="chips"]').click();
+
     assert.equal(await page.locator("#content").locator("img[onerror]").count(),0);
     assert.equal(await page.evaluate(()=>window.__xss),undefined);
     await page.locator("#themeToggle").click();
     assert.equal(await page.locator("body").evaluate(el=>el.classList.contains("dark-theme")),true);
     await page.reload({waitUntil:"domcontentloaded"});
-    await page.getByRole("heading",{name:"Cadastro de chips"}).waitFor();
+    await page.getByRole("heading",{name:"Gerencie seus chips"}).waitFor();
     assert.equal(await page.locator("body").evaluate(el=>el.classList.contains("dark-theme")),true);
     assert.deepEqual(pageErrors,[]);
   }finally{
