@@ -32,3 +32,5 @@ for (const [name, ok] of required) {
 }
 if (failed) process.exit(1);
 console.log("SIM Inventory three-file frontend smoke checks passed.");
+
+// Frontend assets are intentionally limited to index.html, style.css and script.js.
