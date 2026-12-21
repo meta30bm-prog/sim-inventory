@@ -55,3 +55,11 @@ window.reportsPage = function reportsPage(){
  <section class="panel ux-report-card"><div class="ux-report-card-head"><span class="ux-report-icon">◷</span><div><h3>Histórico de versões</h3><p>Consulte snapshots salvos e restaure uma versão anterior quando necessário.</p></div></div><div id="historyBox" class="ux-report-actions"><button class="btn primary" data-action="loadHistory" data-action-event="click">Ver versões salvas</button></div></section></div>
  <div class="ux-report-summary"><span>Total cadastrado: <strong>${s.total}</strong></span><span>Utilizados: <strong>${s.used}</strong></span><span>Sem localização: <strong>${s.uncat}</strong></span><span>Banidos / desativados: <strong>${banned}</strong></span></div>`;
 };
+
+
+window.chipsPage = function chipsPage(){
+ const rows=filteredChips();
+ return `<section class="chips-page-head"><div class="chips-page-title"><span class="chips-page-icon">▤</span><div><span class="chips-page-kicker">INVENTÁRIO / GESTÃO</span><h2>Todos os chips</h2><p>Consulte, cadastre e organize os números do seu inventário.</p></div></div>
+ <div class="chips-page-actions"><button class="btn secondary" data-action="clickTarget" data-action-event="click" data-action-target="bulkCsvFile">↑ Importar CSV</button><button class="btn secondary" data-action="openBulkSheet" data-action-event="click">▦ Cadastro em massa</button><button class="btn primary" data-action="openModal" data-action-event="click">＋ Cadastrar chip</button><input id="bulkCsvFile" type="file" accept=".csv,text/csv" hidden data-action="importBulkFile" data-action-event="change" data-action-pass-event="true"></div></section>
+ <section class="table-panel ux-chip-table-panel"><div class="ux-chip-toolbar"><div class="searchbox"><input id="chipSearch" type="search" placeholder="⌕ Buscar por número, ICCID, responsável ou operadora..." value="${{searchTerm||""}" data-action="updateChipSearch" data-action-event="input"></div>${{filterSelects()}<span id="chipCount" class="chips-count">${{rows.length} chips</span></div><div id="chipsTable">${{chipTable(rows)}</div></section>`;
+};
