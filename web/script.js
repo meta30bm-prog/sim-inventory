@@ -215,37 +215,7 @@ function createBox(){if(!requireCloud())return;
 }
 function chipComp(c){return c.compartmentId?compName(c.compartmentId):"—"}
 function stats(){return{total:db.chips.length,na:db.chips.filter(c=>c.stock==="nao_ativado").length,act:db.chips.filter(c=>c.stock==="ativado").length,used:db.chips.filter(c=>c.stock==="utilizado").length,uncat:db.chips.filter(c=>c.stock==="utilizado"&&!c.compartmentId).length}}
-function setPage(p){if(!validPages.includes(p))p="dashboard";page=p;safeStorage.set(PAGE_KEY,p);const UI_ACTIONS={
-  applySearchFilters,clearSearchFilters,closeBulkTransferMenu,createBox,deleteBox,
-  exportBackup,exportCSV,importBulkText,loadHistory,moveBox,moveSelectedChips,
-  openBulkTransferMenu,openComp,openModal,openModalForComp,renameComp,selectPosition,
-  setPage,setSearchMode,toggleBoxActions,toggleSearchFilters,refreshBulkMoveDestinationBlocks,
-  refreshBulkMoveList,toggleAllBulkMove,toggleBulkMoveBlock,updateBulkMoveCount,refreshTable,
-  runSearch,importBackup,importBulkFile,importFarol
-};
-function dispatchUiAction(event){
-  const selector='[data-action][data-action-event="'+event.type+'"]';
-  const target=event.target&&event.target.closest?event.target.closest(selector):null;
-  if(!target)return;
-  if(target.dataset.actionBackdrop==="true"&&event.target!==target)return;
-  const name=target.dataset.action;
-  if(name==="clickTarget"){const node=$(target.dataset.actionTarget);if(node)node.click();return}
-  if(name==="updateChipSearch"){searchTerm=target.value||"";refreshTable();return}
-  const action=UI_ACTIONS[name];
-  if(typeof action!=="function"){console.error("[SIM Inventory] Ação de interface desconhecida:",name);return}
-  let args=[];
-  try{args=target.dataset.actionArgs?JSON.parse(target.dataset.actionArgs):[]}catch(error){console.error("[SIM Inventory] Argumentos inválidos para ação:",name,error);return}
-  if(target.dataset.actionPassChecked==="true")args.push(target.checked);
-  if(target.dataset.actionPassValue==="true")args.push(target.value);
-  if(target.dataset.actionPassEvent==="true")args.push(event);
-  try{
-    const result=action(...args);
-    if(result&&typeof result.then==="function")result.catch(error=>{console.error("[SIM Inventory] Falha em ação:",name,error);showToast("Não foi possível concluir esta ação. Tente novamente.",7000,true)});
-  }catch(error){console.error("[SIM Inventory] Falha em ação:",name,error);showToast("Não foi possível concluir esta ação. Tente novamente.",7000,true)}
-}
-document.addEventListener("click",dispatchUiAction);
-document.addEventListener("change",dispatchUiAction);
-document.addEventListener("input",dispatchUiAction);
+function setPage(p){if(!validPages.includes(p))p="dashboard";page=p;safeStorage.set(PAGE_KEY,p);
 
 document.querySelectorAll(".nav-item").forEach(b=>b.classList.toggle("active",b.dataset.page===p));$("sidebar").classList.remove("open");render()}
 function header(title){$("pageTitle").textContent=title;$("crumb").textContent=title.toLocaleUpperCase("pt-BR")}
@@ -598,8 +568,39 @@ const clean=sanitizeState(d);if(clean.chips.length!==d.chips.length||clean.moves
 if(!authRequired&&db.chips.length>=5&&clean.chips.length<db.chips.length*0.8){showToast("Este backup tem "+clean.chips.length+" chips, mais de 20% a menos que a base atual ("+db.chips.length+"). Importar backup que reduz a base exige o login ligado (REQUIRE_AUTH=1). Nada foi alterado.",12000,true);return}
 if(!confirm("Importar este backup vai SUBSTITUIR todos os dados atuais, inclusive na base central ("+db.chips.length+" chips agora → "+clean.chips.length+" no backup). O servidor guarda um snapshot automático da versão atual. Continuar?"))return;
 db=clean;rebuildCompartments();allowShrinkNext=true;save();render();showToast("Backup importado.")};r.readAsText(f)}
+const UI_ACTIONS={
+  applySearchFilters,clearSearchFilters,closeBulkTransferMenu,createBox,deleteBox,
+  exportBackup,exportCSV,importBulkText,loadHistory,moveBox,moveSelectedChips,
+  openBulkTransferMenu,openComp,openModal,openModalForComp,renameComp,selectPosition,
+  setPage,setSearchMode,toggleBoxActions,toggleSearchFilters,refreshBulkMoveDestinationBlocks,
+  refreshBulkMoveList,toggleAllBulkMove,toggleBulkMoveBlock,updateBulkMoveCount,refreshTable,
+  runSearch,importBackup,importBulkFile,importFarol
+};
+function dispatchUiAction(event){
+  const selector='[data-action][data-action-event="'+event.type+'"]';
+  const target=event.target&&event.target.closest?event.target.closest(selector):null;
+  if(!target)return;
+  if(target.dataset.actionBackdrop==="true"&&event.target!==target)return;
+  const name=target.dataset.action;
+  if(name==="clickTarget"){const node=$(target.dataset.actionTarget);if(node)node.click();return}
+  if(name==="updateChipSearch"){searchTerm=target.value||"";refreshTable();return}
+  const action=UI_ACTIONS[name];
+  if(typeof action!=="function"){console.error("[SIM Inventory] Ação de interface desconhecida:",name);return}
+  let args=[];
+  try{args=target.dataset.actionArgs?JSON.parse(target.dataset.actionArgs):[]}catch(error){console.error("[SIM Inventory] Argumentos inválidos para ação:",name,error);return}
+  if(target.dataset.actionPassChecked==="true")args.push(target.checked);
+  if(target.dataset.actionPassValue==="true")args.push(target.value);
+  if(target.dataset.actionPassEvent==="true")args.push(event);
+  try{
+    const result=action(...args);
+    if(result&&typeof result.then==="function")result.catch(error=>{console.error("[SIM Inventory] Falha em ação:",name,error);showToast("Não foi possível concluir esta ação. Tente novamente.",7000,true)});
+  }catch(error){console.error("[SIM Inventory] Falha em ação:",name,error);showToast("Não foi possível concluir esta ação. Tente novamente.",7000,true)}
+}
+document.addEventListener("click",dispatchUiAction);
+document.addEventListener("change",dispatchUiAction);
+document.addEventListener("input",dispatchUiAction);
 document.querySelectorAll(".nav-item").forEach(b=>b.addEventListener("click",()=>setPage(b.dataset.page)));
-$("menuBtn").addEventListener("click",()=>$("sidebar").classList.toggle("open"));$("themeToggle").addEventListener("click",toggleTheme);$("closeModal").onclick=closeModal;$("cancelModal").onclick=closeModal;$("modalBackdrop").addEventListener("click",e=>{if(e.target===$("modalBackdrop"))closeModal()});
+$("menuBtn").addEventListener("click",()=>$("sidebar").classList.toggle("open"));$("themeToggle").addEventListener("click",toggleTheme);$("closeModal").addEventListener("click",closeModal);$("cancelModal").addEventListener("click",closeModal);$("modalBackdrop").addEventListener("click",e=>{if(e.target===$("modalBackdrop"))closeModal()});
 $("boxSelect").addEventListener("change",()=>{const boxId=Number($("boxSelect").value);Array.from($("compSelect").options).forEach(o=>{if(o.value)o.hidden=boxId?Number(o.dataset.box)!==boxId:false});if($("compSelect").selectedOptions[0]?.hidden)$("compSelect").value="";});
 $("compSelect").addEventListener("change",()=>{if($("compSelect").value){$("stock").value="utilizado";const comp=compartments.find(c=>c.id===Number($("compSelect").value));if(comp)$("boxSelect").value=String(comp.boxId)}});
 $("today").textContent=new Date().toLocaleDateString("pt-BR",{weekday:"short",day:"2-digit",month:"short",year:"numeric"});
