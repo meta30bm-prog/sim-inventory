@@ -1,4 +1,5 @@
 import test from "node:test";
+import { readFile } from "node:fs/promises";
 import assert from "node:assert/strict";
 import { createHmac } from "node:crypto";
 import stateHandler from "../api/state.js";
@@ -157,4 +158,11 @@ test("API autenticada: cadastro, edição, movimentação, exclusão, conflito e
   assert.equal(finalState.data.state.chips.length, 5, "restauração deve recuperar o estado anterior à exclusão");
   assert.equal(finalState.data.state.chips[0].owner, "Responsável atualizado");
   assert.equal(finalState.data.state.moves.length, 1);
+});
+
+test("a seção selecionada permanece após atualizar a página", async () => {
+  const app = await readFile(new URL("../web/app.js", import.meta.url), "utf8");
+  assert.match(app, /const PAGE_KEY="sim-inventory-current-page-v1"/);
+  assert.match(app, /safeStorage\.get\(PAGE_KEY\)/);
+  assert.match(app, /safeStorage\.set\(PAGE_KEY,p\)/);
 });
