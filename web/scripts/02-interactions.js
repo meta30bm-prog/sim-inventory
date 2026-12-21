@@ -77,7 +77,7 @@ const clean=sanitizeState(d);if(clean.chips.length!==d.chips.length||clean.moves
 if(!authRequired&&db.chips.length>=5&&clean.chips.length<db.chips.length*0.8){showToast("Este backup tem "+clean.chips.length+" chips, mais de 20% a menos que a base atual ("+db.chips.length+"). Importar backup que reduz a base exige o login ligado (REQUIRE_AUTH=1). Nada foi alterado.",12000,true);return}
 if(!confirm("Importar este backup vai SUBSTITUIR todos os dados atuais, inclusive na base central ("+db.chips.length+" chips agora → "+clean.chips.length+" no backup). O servidor guarda um snapshot automático da versão atual. Continuar?"))return;
 db=clean;rebuildCompartments();allowShrinkNext=true;save();render();showToast("Backup importado.")};r.readAsText(f)}
-const UI_ACTIONS={
+const UI_ACTIONS={addBulkSheetRow,closeBulkSheet,openBulkSheet,removeBulkSheetRow,submitBulkSheet,
   applySearchFilters,clearSearchFilters,closeBulkTransferMenu,createBox,deleteBox,
   exportBackup,exportCSV,importBulkText,loadHistory,moveBox,moveSelectedChips,
   openBulkTransferMenu,openComp,openModal,openModalForComp,renameComp,selectPosition,

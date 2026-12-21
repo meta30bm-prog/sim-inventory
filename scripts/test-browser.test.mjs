@@ -4,7 +4,7 @@ import { readFile } from "node:fs/promises";
 import { JSDOM, VirtualConsole } from "jsdom";
 
 const html=await readFile(new URL("../web/index.html",import.meta.url),"utf8");
-const scriptPaths=["00-core-and-runtime.js","01-rendering.js","02-interactions.js"];
+const scriptPaths=["00-core-and-runtime.js","01-rendering-core.js","02-chip-imports.js","03-pages-and-reports.js","02-interactions.js"];
 const scripts=await Promise.all(scriptPaths.map(path=>readFile(new URL("../web/scripts/"+path,import.meta.url),"utf8")));
 const emptyState={chips:[],moves:[],boxes:[{id:1,name:"Caixa 01"}],compartmentLabels:{},rawStock:{purchased:45,activatedUnused:32,movements:[]},postits:[]};
 

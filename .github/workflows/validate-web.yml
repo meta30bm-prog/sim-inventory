@@ -32,3 +32,7 @@ jobs:
         run: npm audit --omit=dev --audit-level=high
       - name: Run syntax, smoke and functional regression tests
         run: npm run check
+      - name: Install Chromium for real-browser regression tests
+        run: npx playwright install --with-deps chromium
+      - name: Run real-browser regression tests
+        run: npm run test:e2e
