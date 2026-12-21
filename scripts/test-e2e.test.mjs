@@ -1,0 +1,55 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { createServer } from "node:http";
+import { readFile, stat } from "node:fs/promises";
+import { extname, resolve, sep } from "node:path";
+import { fileURLToPath } from "node:url";
+import { chromium } from "playwright";
+
+const root = fileURLToPath(new URL("../web/", import.meta.url));
+const mime = { ".html":"text/html; charset=utf-8", ".js":"text/javascript; charset=utf-8", ".css":"text/css; charset=utf-8", ".svg":"image/svg+xml" };
+const fixture = {
+  chips:[{id:"e2e-1",phone:"11987654321",operator:"Vivo",owner:'<img src=x onerror="window.__xss=1">',stock:"utilizado",status:"disponivel",boxId:1,compartmentId:1,position:1}],
+  moves:[],boxes:[{id:1,name:"Caixa 01"}],compartmentLabels:{},
+  rawStock:{purchased:45,activatedUnused:32,movements:[]},postits:[]
+};
+
+test("navegação, persistência, tema e saída segura no Chromium",async()=>{
+  const server=createServer(async(req,res)=>{
+    try{
+      const pathname=decodeURIComponent(new URL(req.url,"http://localhost").pathname);
+      const relative=pathname==="/"?"index.html":pathname.slice(1);
+      const path=resolve(root,relative);
+      if(path!==root&&!path.startsWith(root+sep)){res.writeHead(403).end();return}
+      const info=await stat(path);
+      if(!info.isFile()){res.writeHead(404).end();return}
+      res.writeHead(200,{"content-type":mime[extname(path)]||"application/octet-stream"});
+      res.end(await readFile(path));
+    }catch{res.writeHead(404).end("Not found")}
+  });
+  await new Promise(done=>server.listen(0,"127.0.0.1",done));
+  const address=server.address();
+  const browser=await chromium.launch({headless:true});
+  try{
+    const page=await browser.newPage();
+    const pageErrors=[];
+    page.on("pageerror",error=>pageErrors.push(error.message));
+    await page.route("**/api/state",route=>route.fulfill({status:200,contentType:"application/json",body:JSON.stringify({state:fixture,version:1,authRequired:false})}));
+    await page.goto("http://127.0.0.1:"+address.port+"/",{waitUntil:"domcontentloaded"});
+    await page.getByRole("heading",{name:"Visão geral do estoque"}).waitFor();
+    assert.equal(await page.locator("#loginBackdrop").isVisible(),false);
+    await page.locator('[data-page="chips"]').click();
+    await page.getByRole("heading",{name:"Cadastro de chips"}).waitFor();
+    assert.equal(await page.locator("#content").locator("img[onerror]").count(),0);
+    assert.equal(await page.evaluate(()=>window.__xss),undefined);
+    await page.locator("#themeToggle").click();
+    assert.equal(await page.locator("body").evaluate(el=>el.classList.contains("dark-theme")),true);
+    await page.reload({waitUntil:"domcontentloaded"});
+    await page.getByRole("heading",{name:"Cadastro de chips"}).waitFor();
+    assert.equal(await page.locator("body").evaluate(el=>el.classList.contains("dark-theme")),true);
+    assert.deepEqual(pageErrors,[]);
+  }finally{
+    await browser.close();
+    await new Promise(done=>server.close(done));
+  }
+});
