@@ -103,3 +103,74 @@ body.dark-theme .ux-compartment-grid .comp b{color:inherit;opacity:.88}
   .ux-compartment-grid .comp b{font-size:9px}
   .ux-box-legend{font-size:9px}
 }
+
+
+/* Global typography refinement: improve readability without changing the layout. */
+html{font-size:16px}
+body{font-size:14px;line-height:1.5}
+.nav-label{font-size:10px;letter-spacing:.9px}
+.nav-item{font-size:12px;min-height:39px}
+.brand strong{font-size:15px}
+.brand small{font-size:11px}
+.local-status b{font-size:11px}
+.local-status small,.version{font-size:10px}
+.topbar .eyebrow,.eyebrow{font-size:10px}
+.topbar h1{font-size:18px}
+.today{font-size:11px}
+.welcome h2,.dashboard-welcome h2{font-size:21px}
+.welcome p,.dashboard-welcome p{font-size:12px}
+.btn{font-size:11px;min-height:35px;padding:8px 13px}
+.panel h3,.table-title,.box-card h3{font-size:13px}
+.panel-sub{font-size:11px}
+.stat-top{font-size:11px}
+.stat strong{font-size:22px}
+.stat small{font-size:10px}
+.dashboard-kpis .stat strong{font-size:22px}
+table{font-size:11px}
+th{font-size:10px;padding:10px 11px}
+td{font-size:11px;padding:10px 11px}
+.searchbox input,.select-filter,.form-grid input,.form-grid select,.form-grid textarea{font-size:11px;min-height:36px}
+.form-grid label{font-size:11px}
+.pill{font-size:10px}
+.empty{font-size:12px}
+.chips-page-title h2{font-size:21px}
+.chips-page-title p{font-size:12px}
+.chips-bulk-heading h3{font-size:12px}
+.chips-bulk-copy p{font-size:10px}
+.chips-bulk-meta,.chips-bulk-tag{font-size:10px}
+.chips-list-heading h3{font-size:13px}
+.chips-list-heading p,.chips-count{font-size:10px}
+.comp{font-size:10px}
+.position{font-size:10px}
+.report-card{font-size:11px}
+.report-card b{font-size:22px}
+.ux-dashboard-panel-head h3{font-size:13px}
+.ux-dashboard-panel-head a{font-size:10px}
+.ux-stock-alert-label,.ux-stock-alert-value{font-size:11px}
+.ux-stock-hint{font-size:9px}
+.ux-box-occupancy-top,.ux-box-occupancy-top strong{font-size:10px}
+.ux-recent-moves table{font-size:10px}
+.ux-box-list-head h3,.ux-box-map-head h3{font-size:13px}
+.ux-box-map-head span{font-size:11px}
+.ux-box-list-select strong{font-size:11px}
+.ux-box-list-select small{font-size:9px}
+.ux-compartment-grid .comp{font-size:12px;min-height:60px}
+.ux-compartment-grid .comp b{font-size:11px}
+.ux-box-legend{font-size:10px}
+.ux-box-detail .detail-head h3{font-size:14px}
+.ux-box-detail .comp-detail table{font-size:10px}
+.ux-report-card h3{font-size:13px}
+.ux-report-card p{font-size:10px}
+.ux-report-card .btn{font-size:10px}
+.ux-report-summary span{font-size:10px}
+footer{font-size:10px}
+@media(max-width:700px){
+  body{font-size:13px}
+  .topbar h1{font-size:16px}
+  .welcome h2,.dashboard-welcome h2,.chips-page-title h2{font-size:19px}
+  .nav-item{font-size:13px;min-height:42px}
+  .ux-compartment-grid .comp{min-height:56px;font-size:11px}
+  .ux-compartment-grid .comp b{font-size:10px}
+  table,td{font-size:10px}
+  th{font-size:9px}
+}
