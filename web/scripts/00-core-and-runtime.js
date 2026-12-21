@@ -66,9 +66,17 @@ let db=load(),page=validPages.includes(safeStorage.get(PAGE_KEY))?safeStorage.ge
 const THEME_KEY="sim-inventory-theme-v1";
 function applyTheme(theme){
   const dark=theme==="dark";
+  document.documentElement.dataset.theme=dark?"dark":"light";
   document.body.classList.toggle("dark-theme",dark);
+  document.documentElement.style.colorScheme=dark?"dark":"light";
   const btn=document.getElementById("themeToggle");
-  if(btn){btn.setAttribute("aria-label",dark?"Ativar modo claro":"Ativar modo escuro");btn.title=dark?"Ativar modo claro":"Ativar modo escuro";}
+  if(btn){
+    btn.setAttribute("aria-label",dark?"Ativar modo claro":"Ativar modo escuro");
+    btn.setAttribute("aria-pressed",String(dark));
+    btn.title=dark?"Ativar modo claro":"Ativar modo escuro";
+  }
+  const themeColor=document.querySelector('meta[name="theme-color"]');
+  if(themeColor)themeColor.setAttribute("content",dark?"#0b1424":"#f4f7fc");
 }
 function toggleTheme(){
   const next=document.body.classList.contains("dark-theme")?"light":"dark";
