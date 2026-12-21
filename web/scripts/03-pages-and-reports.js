@@ -16,7 +16,7 @@ function closeBulkSheet(){const el=$("bulkSheetBackdrop");if(el)el.hidden=true;d
 function addBulkSheetRow(){const body=$("bulkSheetRows");if(!body)return;const index=body.children.length+1;const tr=document.createElement("tr");tr.className="bulk-sheet-row";tr.innerHTML=BULK_SHEET_COLUMNS.map(([key,label])=>'<td><input class="bulk-sheet-cell" data-column="'+key+'" aria-label="'+label+' — linha '+index+'" '+(key==="stock"?'value="Utilizado" ':'')+'placeholder="'+(key==="phone"?"DDD + número":key==="stock"?"Utilizado":key==="status"?"Disponível":"—")+'"></td>').join("")+'<td class="bulk-sheet-remove-cell"><button type="button" class="bulk-sheet-remove" aria-label="Remover linha '+index+'" data-action="removeBulkSheetRow" data-action-event="click" data-action-pass-event="true">×</button></td>';body.appendChild(tr)}
 function removeBulkSheetRow(event){const row=event?.target?.closest("tr");if(row)row.remove();if(!$("bulkSheetRows")?.children.length)addBulkSheetRow()}
 function bulkSheetCsvCell(value){const s=String(value??"");return '"'+s.replace(/"/g,'""')+'"'}
-function submitBulkSheet(){if(!requireCloud())return;const rows=[...document.querySelectorAll("#bulkSheetRows tr")].map(tr=>BULK_SHEET_COLUMNS.map(([key])=>tr.querySelector('[data-column="'+key+'"]')?.value.trim()||""));const filled=rows.filter(row=>row.some(Boolean));if(!filled.length){showToast("Preencha pelo menos uma linha da planilha.");return}const csv=[BULK_SHEET_COLUMNS.map(([,label])=>bulkSheetCsvCell(label)).join(";"),...filled.map(row=>row.map(bulkSheetCsvCell).join(";"))].join("\\r\\n");processBulk(csv)}
+function submitBulkSheet(){if(!requireCloud())return;const rows=[...document.querySelectorAll("#bulkSheetRows tr")].map(tr=>BULK_SHEET_COLUMNS.map(([key])=>tr.querySelector('[data-column="'+key+'"]')?.value.trim()||""));const filled=rows.filter(row=>row.some(Boolean));if(!filled.length){showToast("Preencha pelo menos uma linha da planilha.");return}const csv=[BULK_SHEET_COLUMNS.map(([,label])=>bulkSheetCsvCell(label)).join(";"),...filled.map(row=>row.map(bulkSheetCsvCell).join(";"))].join("\r\n");processBulk(csv)}
 function importBulkText(){const value=$("bulkText").value.trim();if(!value){showToast("Cole uma lista de números ou CSV.");return}processBulk(value)}
 function importBulkFile(e){const f=e.target.files[0];if(!f)return;const reader=new FileReader();reader.onload=()=>processBulk(String(reader.result||""));reader.onerror=()=>showToast("Não foi possível ler o CSV.");reader.readAsText(f,"UTF-8");e.target.value=""}
 function processBulk(raw){if(!requireCloud())return;
@@ -31,7 +31,8 @@ function processBulk(raw){if(!requireCloud())return;
     if(existing.has(phone)||seen.has(phone)){errors.push("Linha "+(i+(hasHeader?2:1))+": número duplicado ("+phone+")");continue}
     const get=k=>hasHeader&&map[k]!==undefined?(row[map[k]]||""):"";
     const stockRaw=normalizeHeader(get("stock")),statusRaw=normalizeHeader(get("status"));
-    const stock="utilizado";\n    if(stockRaw&&!["utilizado","usado","emuso"].includes(stockRaw)){errors.push("Linha "+(i+(hasHeader?2:1))+": estoque deve ser Utilizado para cadastrar um chip com responsável.");continue}
+    const stock="utilizado";
+    if(stockRaw&&!["utilizado","usado","emuso"].includes(stockRaw)){errors.push("Linha "+(i+(hasHeader?2:1))+": estoque deve ser Utilizado para cadastrar um chip com responsável.");continue}
     const status=({"disponivel":"disponivel","emuso":"em_uso","bloqueado":"bloqueado","retirado":"retirado"})[statusRaw]||"disponivel";
     if(!get("owner").trim()){errors.push("Linha "+(i+(hasHeader?2:1))+": informe o responsável do chip.");continue}
     const boxRaw=normalizeHeader(get("box")),compRaw=normalizeHeader(get("compartment")),posRaw=String(get("position")||"").trim();
