@@ -188,3 +188,44 @@ body.dark-theme .bulk-sheet-remove{color:#ff9292}
 body.dark-theme .bulk-sheet-remove:hover{background:#492b36}
 body.dark-theme .bulk-sheet-footer .btn.secondary{background:#263954;border-color:#405875;color:#dce7f7}
 @media(max-width:700px){.bulk-sheet-footer>div{display:grid;grid-template-columns:1fr 1fr}.bulk-sheet-footer>div .btn{padding-inline:10px}}
+
+
+/* Página Todos os Chips — hierarquia visual e ações */
+.chips-page-head{display:flex;align-items:center;justify-content:space-between;gap:20px;margin:0 0 22px;padding:2px 0}
+.chips-page-title{display:flex;align-items:center;gap:14px;min-width:0}
+.chips-page-icon{width:46px;height:46px;flex:0 0 46px;display:grid;place-items:center;border:1px solid #d8e5f7;border-radius:14px;background:linear-gradient(145deg,#edf4ff,#dceaff);color:#2868d7;font-size:22px}
+.chips-page-kicker{display:block;margin-bottom:5px;color:#3976d3;font:800 9px "DM Sans";letter-spacing:1.15px}
+.chips-page-title h2{margin:0 0 4px;color:#1d2d45;font:800 21px Manrope}
+.chips-page-title p{margin:0;color:#8793a5;font-size:12px}
+.chips-page-actions{display:flex;align-items:center;gap:9px;flex:0 0 auto}
+.chips-bulk-card{position:relative;display:flex;align-items:center;justify-content:space-between;gap:24px;min-width:0;margin-bottom:25px;padding:21px 23px;border:1px solid #dce6f3;border-radius:14px;background:linear-gradient(115deg,#fff 0%,#f7faff 100%);box-shadow:0 4px 16px #1b35500a}
+.chips-bulk-copy{display:flex;align-items:center;gap:15px;min-width:0}
+.chips-bulk-icon{width:44px;height:44px;flex:0 0 44px;display:grid;place-items:center;border-radius:12px;background:#e7f0ff;color:#2868d7;font-size:21px}
+.chips-bulk-heading{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.chips-bulk-heading h3{margin:0;color:#24364f;font:800 14px Manrope}
+.chips-bulk-tag{padding:4px 7px;border-radius:5px;background:#eaf2ff;color:#3474cf;font:800 8px "DM Sans";letter-spacing:.55px}
+.chips-bulk-copy p{margin:5px 0 10px;color:#7e8da2;font-size:11px}
+.chips-bulk-meta{display:flex;align-items:center;gap:14px;flex-wrap:wrap;color:#71839b;font-size:10px}
+.chips-bulk-meta span{white-space:nowrap}
+.chips-bulk-meta span::first-letter{color:#27945a}
+.chips-bulk-actions{display:flex;align-items:center;gap:8px;flex:0 0 auto}
+.chips-bulk-actions .btn{min-height:40px}
+.chips-bulk-result{flex-basis:100%;margin:0;color:#71839b;font-size:11px}
+.chips-bulk-result:empty{display:none}
+.chips-list-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 12px}
+.chips-list-heading h3{margin:0;color:#24364f;font:800 14px Manrope}
+.chips-list-heading p{margin:4px 0 0;color:#8996a8;font-size:11px}
+.chips-count{padding:6px 10px;border:1px solid #e1e8f1;border-radius:20px;background:#f8fafd;color:#8190a4;font-size:10px;white-space:nowrap}
+.chips-count strong{color:#2868d7;font-weight:800}
+body.dark-theme .chips-page-icon{border-color:#304a70;background:linear-gradient(145deg,#1d3454,#1a2b46);color:#8db7ff}
+body.dark-theme .chips-page-kicker{color:#83adf2}
+body.dark-theme .chips-page-title h2,body.dark-theme .chips-bulk-heading h3,body.dark-theme .chips-list-heading h3{color:#e6edf8}
+body.dark-theme .chips-page-title p,body.dark-theme .chips-bulk-copy p,body.dark-theme .chips-list-heading p{color:#9eacc1}
+body.dark-theme .chips-bulk-card{border-color:#30435f;background:linear-gradient(115deg,#142239,#172943);box-shadow:0 5px 18px #0002}
+body.dark-theme .chips-bulk-icon{background:#203b61;color:#91baff}
+body.dark-theme .chips-bulk-tag{background:#203b61;color:#9bc0ff}
+body.dark-theme .chips-bulk-meta{color:#a3b2c8}
+body.dark-theme .chips-count{border-color:#344762;background:#192a43;color:#a3b2c8}
+body.dark-theme .chips-count strong{color:#91baff}
+@media(max-width:850px){.chips-bulk-card{align-items:flex-start;flex-direction:column;gap:16px}.chips-bulk-actions{padding-left:59px}}
+@media(max-width:600px){.chips-page-head{align-items:flex-start;flex-direction:column;gap:14px}.chips-page-actions{width:100%}.chips-page-actions .btn{flex:1}.chips-page-title h2{font-size:19px}.chips-bulk-card{padding:17px}.chips-bulk-copy{align-items:flex-start}.chips-bulk-meta{display:grid;gap:6px}.chips-bulk-actions{width:100%;padding:0}.chips-bulk-actions .btn{width:100%}.chips-list-heading{align-items:flex-end}}
