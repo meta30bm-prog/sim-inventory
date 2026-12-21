@@ -42,7 +42,7 @@ test("navegação, persistência, tema e saída segura no Chromium",async()=>{
     await page.locator('[data-page="chips"]').click();
     await page.locator("#content").getByRole("heading",{name:"Todos os chips"}).waitFor();
     assert.equal(await page.locator("#chipsTable tbody tr").count(),1);
-    await page.locator("#bulkResult").waitFor();
+    assert.equal(await page.locator("#bulkResult").count(),1);
     assert.equal(await page.locator("#chipCount").innerText(),"1 chip");
     await page.locator("#chipSearch").fill("nao-existe");
     assert.equal(await page.locator("#chipsTable tbody tr").count(),0);
