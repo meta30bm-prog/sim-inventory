@@ -40,7 +40,7 @@ test("navegação, persistência, tema e saída segura no Chromium",async()=>{
     assert.equal(await page.locator(".ux-dashboard-kpis .stat").count(),4);
     assert.equal(await page.locator("#loginBackdrop").isVisible(),false);
     await page.locator('[data-page="chips"]').click();
-    await page.getByRole("heading",{name:"Todos os chips"}).waitFor();
+    await page.locator("#content").getByRole("heading",{name:"Todos os chips"}).waitFor();
     assert.equal(await page.locator("#chipsTable tbody tr").count(),1);
     assert.equal(await page.locator("#chipCount").innerText(),"1 chips");
     await page.getByRole("button",{name:/Abrir planilha de cadastro/}).click();
@@ -68,7 +68,7 @@ test("navegação, persistência, tema e saída segura no Chromium",async()=>{
     await page.locator("#themeToggle").click();
     assert.equal(await page.locator("body").evaluate(el=>el.classList.contains("dark-theme")),true);
     await page.reload({waitUntil:"domcontentloaded"});
-    await page.getByRole("heading",{name:"Todos os chips"}).waitFor();
+    await page.locator("#content").getByRole("heading",{name:"Todos os chips"}).waitFor();
     assert.equal(await page.locator("body").evaluate(el=>el.classList.contains("dark-theme")),true);
     assert.deepEqual(pageErrors,[]);
   }finally{
