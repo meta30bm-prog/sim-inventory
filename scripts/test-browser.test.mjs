@@ -4,7 +4,8 @@ import { readFile } from "node:fs/promises";
 import { JSDOM, VirtualConsole } from "jsdom";
 
 const html=await readFile(new URL("../web/index.html",import.meta.url),"utf8");
-const script=await readFile(new URL("../web/script.js",import.meta.url),"utf8");
+const scriptPaths=["00-core-and-runtime.js","01-rendering.js","02-interactions.js"];
+const scripts=await Promise.all(scriptPaths.map(path=>readFile(new URL("../web/scripts/"+path,import.meta.url),"utf8")));
 const emptyState={chips:[],moves:[],boxes:[{id:1,name:"Caixa 01"}],compartmentLabels:{},rawStock:{purchased:45,activatedUnused:32,movements:[]},postits:[]};
 
 async function boot({state=emptyState,blockStorage=false}={}){
@@ -25,7 +26,7 @@ async function boot({state=emptyState,blockStorage=false}={}){
     window.scrollTo=()=>{};
     window.requestAnimationFrame=callback=>window.setTimeout(callback,0);
   }});
-  dom.window.eval(script);
+  for(const script of scripts)dom.window.eval(script);
   await new Promise(resolve=>dom.window.setTimeout(resolve,30));
   return{dom,errors};
 }
@@ -64,7 +65,7 @@ test("o contrato de elementos obrigatórios é aplicado antes da inicialização
   const altered=html.replace('id="content"','id="content-renamed"');
   const dom=new JSDOM(altered,{url:"https://sim-inventory.test/",runScripts:"dangerously",pretendToBeVisual:true});
   let thrown=null;
-  try{dom.window.eval(script)}catch(error){thrown=error}
+  try{for(const script of scripts)dom.window.eval(script)}catch(error){thrown=error}
   assert.ok(thrown);
   assert.match(thrown.message,/Estrutura HTML incompleta/);
   dom.window.close();
