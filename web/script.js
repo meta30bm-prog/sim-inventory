@@ -34,6 +34,29 @@
 /* Aplicação principal */
 const KEY="sim-inventory-web-v1";
 const $=id=>document.getElementById(id);
+
+// Contrato mínimo do DOM: impede que uma alteração de HTML deixe a aplicação
+// iniciar pela metade e falhar somente quando o usuário clicar em algum botão.
+const REQUIRED_BOOT_IDS=[
+  "sidebar","nav","content","pageTitle","crumb","today","themeToggle","menuBtn",
+  "modalBackdrop","chipForm","loginBackdrop","loginForm","toast","closeModal",
+  "cancelModal","boxSelect","compSelect","positionSelect","stock","logoutBtn",
+  "loginError","loginPassword","chipId","formError","modalTitle","phone","operator",
+  "owner","iccid","status","notes","farolAccount","farolInbox","farolLinks",
+  "bmName","bmId","banStatus","banDate","banNote"
+];
+const missingBootIds=REQUIRED_BOOT_IDS.filter(id=>!$(id));
+if(missingBootIds.length){
+  throw new Error("Estrutura HTML incompleta. Elementos obrigatórios ausentes: "+missingBootIds.join(", "));
+}
+
+// Requisições com limite de tempo: uma conexão pendurada não deve deixar a tela
+// indefinidamente em estado de salvamento/carregamento.
+function fetchWithTimeout(url,options={},timeoutMs=20000){
+  const controller=new AbortController();
+  const timer=window.setTimeout(()=>controller.abort(),timeoutMs);
+  return fetch(url,{...options,signal:controller.signal}).finally(()=>window.clearTimeout(timer));
+}
 // Camada de armazenamento resiliente: evita que bloqueios do navegador derrubem a aplicação.
 const safeStorage=(()=>{const volatile=new Map();return{get(key){try{const value=window.localStorage.getItem(key);if(value!==null)volatile.set(key,value);return value??volatile.get(key)??null}catch{return volatile.get(key)??null}},set(key,value){const text=String(value);volatile.set(key,text);try{window.localStorage.setItem(key,text);return true}catch{return false}},remove(key){volatile.delete(key);try{window.localStorage.removeItem(key);return true}catch{return false}}}})();
 
@@ -111,7 +134,7 @@ async function pushState(shrink){
   setCloudStatus("Salvando…");
   const body=JSON.stringify(db);
   try{
-    const r=await fetch("/api/state"+(shrink?"?allowShrink=1":""),{method:"PUT",headers:{"Content-Type":"application/json","If-Match":String(serverVersion)},credentials:"same-origin",body});
+    const r=await fetchWithTimeout("/api/state"+(shrink?"?allowShrink=1":""),{method:"PUT",headers:{"Content-Type":"application/json","If-Match":String(serverVersion)},credentials:"same-origin",body});
     const data=await r.json().catch(()=>({}));
     if(r.ok){serverVersion=Number(data.version)||serverVersion;lastSavedJson=body;setCloudStatus("Sincronizado com o banco de dados");return true}
     if(r.status===401){saveEpoch++;heldToast=null;needLogin("Sessão expirada. Entre de novo e refaça a alteração.");showToast("Sessão expirada: sua última alteração NÃO foi salva. Entre de novo e refaça.",10000,true);return false}
@@ -129,7 +152,7 @@ async function recoverFromFailure(msg){
 function applyState(state){db=sanitizeState(state);rebuildCompartments();saveLocal();lastSavedJson=JSON.stringify(db)}
 async function loadFromServer(){
   try{
-    const response=await fetch("/api/state",{credentials:"same-origin",cache:"no-store"});
+    const response=await fetchWithTimeout("/api/state",{credentials:"same-origin",cache:"no-store"});
     const data=await response.json().catch(()=>({}));
     if(response.status===401){needLogin();return false}
     if(!response.ok||!data.state)throw new Error(data.error||"Banco de dados indisponível");
@@ -140,8 +163,9 @@ async function loadFromServer(){
 function setCloudStatus(message,isError){
   const el=document.querySelector(".local-status");if(!el)return;
   el.classList.toggle("error",!!isError);
-  el.querySelector("b").textContent=message;
-  el.querySelector("small").textContent=authRequired?"Acesso protegido por senha":"Acesso público, sem senha";
+  const title=el.querySelector("b"),detail=el.querySelector("small");
+  if(title)title.textContent=message;
+  if(detail)detail.textContent=authRequired?"Acesso protegido por senha":"Acesso público, sem senha";
   const lb=$("logoutBtn");if(lb)lb.hidden=!authRequired;
 }
 function needLogin(msg){
@@ -152,7 +176,7 @@ function needLogin(msg){
 }
 async function initializeCloud(){
   try{
-    const response=await fetch("/api/state",{credentials:"same-origin",cache:"no-store"});
+    const response=await fetchWithTimeout("/api/state",{credentials:"same-origin",cache:"no-store"});
     const data=await response.json().catch(()=>({}));
     if(response.status===401){needLogin();return}
     if(!response.ok)throw new Error(data.error||"Banco de dados indisponível");
@@ -427,15 +451,40 @@ function runSearch(){
 function movesPage(){return `<div class="welcome"><div><h2>Movimentações</h2><p>Histórico de alterações de estoque e localização.</p></div></div><section class="table-panel"><div class="table-head"><h3 class="table-title">Histórico de movimentações</h3><span class="muted">${db.moves.length} registros</span></div>${db.moves.length?`<div class="table-wrap"><table><thead><tr><th>Data</th><th>Número</th><th>Operação</th><th>Origem</th><th>Destino</th></tr></thead><tbody>${db.moves.slice().reverse().map(m=>`<tr><td>${new Date(m.date).toLocaleString("pt-BR")}</td><td><b>${esc(fmtPhone(m.phone))}</b></td><td>${esc(m.action)}</td><td>${esc(m.from||"—")}</td><td>${esc(m.to||"—")}</td></tr>`).join("")}</tbody></table></div>`:'<div class="empty">As movimentações aparecerão aqui quando os chips forem cadastrados ou transferidos.</div>'}</section>`}
 async function loadHistory(){const box=$("historyBox");if(!box)return;
   if(!authRequired){box.textContent="Restaurar versões exige o login ligado (REQUIRE_AUTH=1). Hoje o acesso é público: o histórico é guardado, mas a restauração fica desativada.";return}
-  try{const r=await fetch("/api/history",{credentials:"same-origin"});const d=await r.json().catch(()=>({}));if(r.status===401){needLogin();return}if(!r.ok)throw new Error(d.error||"Falha ao ler o histórico");
+  try{const r=await fetchWithTimeout("/api/history",{credentials:"same-origin"});const d=await r.json().catch(()=>({}));if(r.status===401){needLogin();return}if(!r.ok)throw new Error(d.error||"Falha ao ler o histórico");
     box.innerHTML=d.snapshots.length?'<div class="table-wrap"><table><thead><tr><th>#</th><th>Salvo em</th><th>Chips</th><th>Movimentações</th><th></th></tr></thead><tbody>'+d.snapshots.map(x=>'<tr><td>'+esc(x.id)+'</td><td>'+esc(new Date(x.savedAt).toLocaleString("pt-BR"))+'</td><td>'+esc(x.chips)+'</td><td>'+esc(x.moves)+'</td><td><button class="btn secondary" data-restore="'+esc(x.id)+'">Restaurar</button></td></tr>').join("")+'</tbody></table></div>':"Nenhuma versão guardada ainda."}
   catch(e){box.textContent=e.message||"Falha ao ler o histórico"}}
 async function restoreSnapshot(id){if(!requireCloud())return;if(!confirm("Restaurar a versão #"+id+"? O estado atual fica guardado no histórico."))return;
-  try{const r=await fetch("/api/history",{method:"POST",headers:{"Content-Type":"application/json"},credentials:"same-origin",body:JSON.stringify({id:Number(id)})});const d=await r.json().catch(()=>({}));if(r.status===401){needLogin();return}if(!r.ok){showToast((d.error||"Não foi possível restaurar.")+" Nada foi alterado.",9000,true);return}
+  try{const r=await fetchWithTimeout("/api/history",{method:"POST",headers:{"Content-Type":"application/json"},credentials:"same-origin",body:JSON.stringify({id:Number(id)})});const d=await r.json().catch(()=>({}));if(r.status===401){needLogin();return}if(!r.ok){showToast((d.error||"Não foi possível restaurar.")+" Nada foi alterado.",9000,true);return}
     await loadFromServer();showToast("Versão #"+id+" restaurada.",6000,true)}catch{showToast("Falha de conexão ao restaurar. Nada foi alterado.",8000,true)}}
 function reportsPage(){let s=stats();return `<div class="welcome"><div><h2>Relatórios e exportação</h2><p>Exporte os registros para conferência e cópia de segurança.</p></div></div><div class="report-cards"><div class="report-card">Chips cadastrados<b>${s.total}</b></div><div class="report-card">Chips utilizados<b>${s.used}</b></div><div class="report-card">Sem localização<b>${s.uncat}</b></div><div class="report-card">Banidos / desativados<b>${db.chips.filter(c=>c.banStatus==="banido"||c.banStatus==="desativado").length}</b><small>${db.chips.filter(c=>c.banStatus==="banido").length} banido(s) + ${db.chips.filter(c=>c.banStatus==="desativado").length} desativado(s)</small></div></div><section class="panel" style="margin-top:16px"><h3>Exportar dados</h3><p class="panel-sub">Baixe os dados cadastrados na base central em formato CSV, compatível com Excel.</p><div style="display:flex;gap:9px;flex-wrap:wrap;margin-top:17px"><button class="btn primary" onclick="exportCSV()">↓ Exportar chips CSV</button><button class="btn secondary" onclick="exportBackup()">↓ Backup JSON</button><label class="btn secondary" for="importFile">↑ Importar backup JSON</label><input id="importFile" type="file" accept=".json,application/json" hidden onchange="importBackup(event)"><label class="btn secondary" for="importFarolFile">↑ Importar mapeamento FarolChat/BM/links (JSON)</label><input id="importFarolFile" type="file" accept=".json,application/json" hidden onchange="importFarol(event)"></div></section><section class="panel" style="margin-top:16px"><h3>Histórico de versões</h3><p class="panel-sub">A cada gravação o servidor guarda a versão anterior (últimos 50 + o maior estado de cada dia, por 30 dias). Restaurar exige o login ligado.</p><div id="historyBox" style="margin-top:12px"><button class="btn secondary" onclick="loadHistory()">Ver versões salvas</button></div></section>`}
-function render(){try{renderPage()}catch(err){console.error(err);const c=$("content");if(c)c.innerHTML='<div class="empty">Não foi possível exibir esta tela ('+esc(err&&err.message||err)+'). Recarregue a página.</div>'}}
-function renderPage(){const scrollX=window.scrollX,scrollY=window.scrollY;let titles={dashboard:"Visão geral",inventory:"Estoque de matéria-prima",chips:"Todos os chips",boxes:"Caixas e posições",search:"Localizar chip",moves:"Movimentações",reports:"Relatórios"};header(titles[page]);$("content").innerHTML=({dashboard,inventory:inventoryPage,chips:chipsPage,boxes:boxesPage,search:searchPage,moves:movesPage,reports:reportsPage})[page]();if(page==="inventory")bindInventoryForms();if(page==="search"&&locTerm){$("globalSearch").value=locTerm;runSearch()}requestAnimationFrame(()=>window.scrollTo(scrollX,scrollY))}
+function render(){
+  try{renderPage()}
+  catch(err){
+    console.error("[SIM Inventory] Falha isolada ao renderizar a tela:",err);
+    const c=$("content");
+    if(c){
+      const panel=document.createElement("div");panel.className="empty";panel.setAttribute("role","alert");
+      panel.textContent="Não foi possível exibir esta tela ("+String(err&&err.message||err)+"). As outras funções permanecem protegidas. Tente abrir novamente ou recarregue a página.";
+      c.replaceChildren(panel);
+    }
+  }
+}
+function renderPage(){
+  const content=$("content");
+  if(!content)throw new Error("Área principal (#content) não encontrada.");
+  const scrollX=window.scrollX,scrollY=window.scrollY;
+  const titles={dashboard:"Visão geral",inventory:"Estoque de matéria-prima",chips:"Todos os chips",boxes:"Caixas e posições",search:"Localizar chip",moves:"Movimentações",reports:"Relatórios"};
+  const renderers={dashboard,inventory:inventoryPage,chips:chipsPage,boxes:boxesPage,search:searchPage,moves:movesPage,reports:reportsPage};
+  const renderer=renderers[page]||renderers.dashboard;
+  header(titles[page]||titles.dashboard);
+  const markup=renderer();
+  if(typeof markup!=="string")throw new Error("A tela solicitada não retornou conteúdo válido.");
+  content.innerHTML=markup;
+  if(page==="inventory")bindInventoryForms();
+  if(page==="search"&&locTerm){const input=$("globalSearch");if(input){input.value=locTerm;runSearch()}}
+  requestAnimationFrame(()=>window.scrollTo(scrollX,scrollY));
+}
 function farolMatch(c,f){if(!f)return true;const st=c.banStatus||"",out=st==="banido"||st==="desativado";if(f==="banido")return out;if(f==="restrito")return st==="restrito"||st==="limitado";if(f==="ok")return st==="ok";if(f==="semlink")return!!c.farolAccount&&!out&&!(c.farolLinks&&c.farolLinks.length);if(f==="semfarol")return!c.farolAccount;return true}
 var stockFilterVal="",farolFilterVal="";
 function filterSelects(){const opt=(v,l,cur)=>'<option value="'+v+'"'+(v===cur?" selected":"")+'>'+l+'</option>';return '<select class="select-filter" id="stockFilter" onchange="refreshTable()">'+opt("","Todos os estoques",stockFilterVal)+opt("nao_ativado","Não ativados",stockFilterVal)+opt("ativado","Ativados",stockFilterVal)+opt("utilizado","Utilizados",stockFilterVal)+'</select><select class="select-filter" id="farolFilter" onchange="refreshTable()">'+opt("","Todos os status Meta",farolFilterVal)+opt("banido","Banidos / desativados",farolFilterVal)+opt("restrito","Restritos / limitados",farolFilterVal)+opt("ok","Ok",farolFilterVal)+opt("semlink","Sem link (no FarolChat, não banidos)",farolFilterVal)+opt("semfarol","Fora do FarolChat",farolFilterVal)+'</select>'}
@@ -443,14 +492,24 @@ function normTxt(v){return String(v===undefined||v===null?"":v).toLowerCase().re
 function phoneDigitsMatch(c,term){const qd=String(term||"").replace(/\D/g,"");if(!qd)return false;const pd=String(c.phone||"").replace(/\D/g,"");return pd.includes(qd)||(qd.startsWith("55")&&qd.length>4&&pd.includes(qd.slice(2)))}
 function matchChipText(c,q){return [c.phone,c.owner,c.iccid,c.operator,c.farolAccount,c.farolInbox,c.bmName,c.bmId,(c.farolLinks||[]).join(" "),BAN_LABELS[c.banStatus]].some(v=>normTxt(v).includes(q))||(q.replace(/\D/g,"").length>=3&&phoneDigitsMatch(c,q))}
 function filteredChips(){const q=normTxt(searchTerm);return db.chips.filter(c=>(!stockFilterVal||c.stock===stockFilterVal)&&farolMatch(c,farolFilterVal)&&(!q||matchChipText(c,q))).reverse()}
-function refreshTable(){const sf=$("stockFilter"),ff=$("farolFilter");stockFilterVal=sf?sf.value:"";farolFilterVal=ff?ff.value:"";const rows=filteredChips();$("chipsTable").innerHTML=chipTable(rows);$("chipCount").textContent=rows.length+" chips"}
+function refreshTable(){
+  const sf=$("stockFilter"),ff=$("farolFilter"),table=$("chipsTable"),count=$("chipCount");
+  if(!table||!count)return;
+  stockFilterVal=sf?sf.value:"";farolFilterVal=ff?ff.value:"";
+  const rows=filteredChips();table.innerHTML=chipTable(rows);count.textContent=rows.length+" chips";
+}
 
 function populateLocations(){let b=$("boxSelect"),c=$("compSelect"),p=$("positionSelect");b.innerHTML='<option value="">Sem caixa</option>'+db.boxes.map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join("");c.innerHTML='<option value="">Sem compartimento</option>'+compartments.map(x=>`<option value="${x.id}" data-box="${x.boxId}">${esc(boxName(x.boxId))} · ${esc(x.label)}</option>`).join("");p.innerHTML='<option value="">Não definida</option>'+Array.from({length:40},(_,i)=>`<option value="${i+1}">${String(i+1).padStart(2,"0")}</option>`).join("")}
 function openModal(id=null,compId=null,pos=null){$("chipForm").reset();$("chipId").value="";$("formError").textContent="";populateLocations();$("modalTitle").textContent=id?"Editar chip":"Adicionar chip";if(id){let c=db.chips.find(x=>x.id===id);if(!c)return;$("chipId").value=c.id;$("phone").value=c.phone;$("operator").value=c.operator||"";$("owner").value=c.owner||"";$("iccid").value=c.iccid||"";$("stock").value="utilizado";$("status").value=c.status;$("boxSelect").value=c.boxId||"";$("compSelect").value=c.compartmentId||"";$("positionSelect").value=c.position||"";$("notes").value=c.notes||"";fillFarolForm(c)}else if(compId){$("stock").value="utilizado";const selected=compartments.find(c=>c.id===Number(compId));$("boxSelect").value=selected?String(selected.boxId):"1";$("compSelect").value=compId;$("positionSelect").value=pos||""}$("modalBackdrop").hidden=false;$("phone").focus()}
 function openModalForComp(id,pos){openModal(null,id,pos)}
 function editChip(id){openModal(id)}
 function closeModal(){$("modalBackdrop").hidden=true}
-function showToast(s,ms,force){if(!force){if(discardHeld)return;if(holdToasts>0){heldToast={s,ms};return}}let t=$("toast");t.textContent=s;t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("show"),ms||2600)}
+function showToast(s,ms,force){
+  if(!force){if(discardHeld)return;if(holdToasts>0){heldToast={s,ms};return}}
+  const t=$("toast");if(!t){console.warn("[SIM Inventory] Toast indisponível:",s);return}
+  t.textContent=String(s??"");t.classList.add("show");clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>t.classList.remove("show"),ms||2600);
+}
 function makeMove(chip,action,from,to){return{id:crypto.randomUUID(),phone:chip.phone,action,from,to,date:new Date().toISOString()}}
 function recordMove(chip,action,from,to){db.moves.push(makeMove(chip,action,from,to))}
 $("chipForm").addEventListener("submit",e=>{
@@ -511,8 +570,8 @@ $("boxSelect").addEventListener("change",()=>{const boxId=Number($("boxSelect").
 $("compSelect").addEventListener("change",()=>{if($("compSelect").value){$("stock").value="utilizado";const comp=compartments.find(c=>c.id===Number($("compSelect").value));if(comp)$("boxSelect").value=String(comp.boxId)}});
 $("today").textContent=new Date().toLocaleDateString("pt-BR",{weekday:"short",day:"2-digit",month:"short",year:"numeric"});
 document.addEventListener("click",e=>{const t=e.target&&e.target.closest?e.target.closest("[data-edit],[data-ban],[data-unban],[data-restore]"):null;if(!t)return;if(t.dataset.restore!==undefined){restoreSnapshot(t.dataset.restore);return}if(t.dataset.edit!==undefined)editChip(t.dataset.edit);else if(t.dataset.ban!==undefined)markBanned(t.dataset.ban);else if(t.dataset.unban!==undefined)unmarkBanned(t.dataset.unban)});
-$("loginForm").addEventListener("submit",async e=>{e.preventDefault();const pw=$("loginPassword").value;$("loginError").textContent="";try{const r=await fetch("/api/session",{method:"POST",headers:{"Content-Type":"application/json"},credentials:"same-origin",body:JSON.stringify({password:pw})});const d=await r.json().catch(()=>({}));if(!r.ok){$("loginError").textContent=d.error||"Não foi possível entrar.";return}$("loginPassword").value="";await initializeCloud()}catch{$("loginError").textContent="Falha de conexão."}});
-$("logoutBtn").addEventListener("click",async()=>{try{await fetch("/api/session",{method:"DELETE",credentials:"same-origin"})}catch{}needLogin()});
+$("loginForm").addEventListener("submit",async e=>{e.preventDefault();const pw=$("loginPassword").value;$("loginError").textContent="";try{const r=await fetchWithTimeout("/api/session",{method:"POST",headers:{"Content-Type":"application/json"},credentials:"same-origin",body:JSON.stringify({password:pw})});const d=await r.json().catch(()=>({}));if(!r.ok){$("loginError").textContent=d.error||"Não foi possível entrar.";return}$("loginPassword").value="";await initializeCloud()}catch{$("loginError").textContent="Falha de conexão."}});
+$("logoutBtn").addEventListener("click",async()=>{try{await fetchWithTimeout("/api/session",{method:"DELETE",credentials:"same-origin"})}catch{}needLogin()});
 render();
 initializeCloud();
 
