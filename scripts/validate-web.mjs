@@ -43,7 +43,7 @@ console.log("PASS: runtime guards, sanitization and versioned cloud sync");
 
 const registryMatch=app.match(/const UI_ACTIONS=\{([\s\S]*?)\n\};/);
 if(!registryMatch)throw new Error("UI action registry not found");
-const registered=new Set([...registryMatch[1].matchAll(/[A-Za-z_$][\w$]*(?=\s*[,}])/g)].map(m=>m[0]));
+const registered=new Set(registryMatch[1].split(/[\s,]+/).filter(Boolean));
 const declared=[...app.matchAll(/data-action="([^"]+)"/g)].map(m=>m[1]);
 const unregistered=[...new Set(declared)].filter(name=>!["clickTarget","updateChipSearch"].includes(name)&&!registered.has(name));
 if(unregistered.length)throw new Error("UI actions missing from registry: "+unregistered.join(", "));
