@@ -6,7 +6,7 @@ import { extname, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
 
-const root = fileURLToPath(new URL("../web/", import.meta.url));
+const root = resolve(fileURLToPath(new URL("../web/", import.meta.url)));
 const mime = { ".html":"text/html; charset=utf-8", ".js":"text/javascript; charset=utf-8", ".css":"text/css; charset=utf-8", ".svg":"image/svg+xml" };
 const fixture = {
   chips:[{id:"e2e-1",phone:"11987654321",operator:"Vivo",owner:'<img src=x onerror="window.__xss=1">',stock:"utilizado",status:"disponivel",boxId:1,compartmentId:1,position:1}],
