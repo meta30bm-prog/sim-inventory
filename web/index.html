@@ -7,11 +7,12 @@
 <link rel="stylesheet" href="./style.css">
 </head>
 <body>
+<a class="skip-link" href="#main-content">Pular para o conteúdo principal</a>
 <div class="app-shell">
 <aside class="sidebar" id="sidebar">
   <div class="brand"><div class="brand-icon"><img src="./favicon.svg" alt=""></div><div><strong>SIM Inventory</strong><small>Gestão inteligente de chips</small></div></div>
   <div class="nav-label">GERENCIAMENTO</div>
-  <nav id="nav">
+  <nav id="nav" aria-label="Navegação principal">
     <button class="nav-item active" data-page="dashboard"><span>▦</span> Visão geral</button>
     <button class="nav-item" data-page="inventory"><span>▣</span> Estoque / matéria-prima</button>
     <button class="nav-item" data-page="chips"><span>▤</span> Todos os chips</button>
@@ -22,9 +23,9 @@
   </nav>
   <div class="sidebar-bottom"><div class="local-status"><i></i><div><b>Conectando ao banco</b><small>Verificando acesso…</small></div></div><button class="btn secondary" id="logoutBtn" type="button" hidden>Sair</button><small class="version">Portal independente · MVP 0.3</small></div>
 </aside>
-<main class="main">
+<main class="main" id="main-content" tabindex="-1">
 <header class="topbar"><button class="menu-btn" id="menuBtn" aria-label="Abrir menu">☰</button><div><div class="eyebrow">SIM INVENTORY / <span id="crumb">VISÃO GERAL</span></div><h1 id="pageTitle">Visão geral</h1></div><div class="top-actions"><span class="today" id="today"></span><button class="theme-toggle" id="themeToggle" type="button" aria-label="Ativar modo escuro" title="Alternar tema"><span class="theme-sun">☀</span><span class="theme-moon">☾</span></button><div class="avatar">A</div></div></header>
-<div class="content" id="content"></div>
+<div class="content" id="content" aria-live="polite" aria-atomic="false"></div>
 <footer>SIM Inventory <span>•</span> Portal de estoque e identificação de chips</footer>
 </main>
 </div>
