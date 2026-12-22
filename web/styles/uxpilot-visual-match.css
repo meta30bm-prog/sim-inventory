@@ -350,3 +350,10 @@ footer{font-size:11px}
 .box-actions-trigger .si-icon{width:17px;height:17px}
 .bulk-sheet-remove .si-icon{width:15px;height:15px}
 .si-icon-wrap+.si-icon-wrap{margin-left:2px}
+
+
+/* New SIM Inventory brand lockup */
+.brand{display:flex;align-items:center;justify-content:flex-start;gap:0;padding:0 3px 30px;min-width:0}
+.brand-lockup{display:block;width:100%;max-width:218px;height:auto;object-fit:contain;object-position:left center}
+body.dark-theme .brand-lockup{filter:drop-shadow(0 2px 8px rgba(25,132,255,.12))}
+@media(max-width:900px){.brand-lockup{max-width:205px}}
