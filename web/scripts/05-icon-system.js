@@ -2,7 +2,7 @@
   "use strict";
   const NS = "http://www.w3.org/2000/svg";
   const paths = {
-    "◫": ["layout-dashboard", "M3 3h8v8H3z M13 3h8v5h-8z M13 10h8v11h-8z M3 13h8v8H3z"],\n    "▦": ["grid-2x2", "M3 3h8v8H3z M13 3h8v8h-8z M3 13h8v8H3z M13 13h8v8h-8z"],
+    "◴": ["gauge", "M3 13a9 9 0 1 1 18 0 M12 13l4-4 M7 18h10"],\n    "▦": ["grid-2x2", "M3 3h8v8H3z M13 3h8v8h-8z M3 13h8v8H3z M13 13h8v8h-8z"],
     "▣": ["layers", "m12 2 9 5-9 5-9-5 9-5Z M3 12l9 5 9-5 M3 17l9 5 9-5"],
     "▤": ["package", "m12 3 9 4.5v9L12 21l-9-4.5v-9L12 3Z M12 12l9-4.5 M12 12v9 M12 12 3 7.5"],
     "▥": ["chart-no-axes-column", "M3 3v18h18 M8 16V9 M13 16V5 M18 16v-6"],
