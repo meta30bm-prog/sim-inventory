@@ -1,10 +1,11 @@
 import { readFile } from "node:fs/promises";
+import vm from "node:vm";
 import { spawnSync } from "node:child_process";
 import { parse } from "parse5";
 import postcss from "postcss";
 const scriptPaths=["web/scripts/00-core-and-runtime.js","web/scripts/01-rendering-core.js","web/scripts/02-chip-imports.js","web/scripts/03-pages-and-reports.js","web/scripts/04-uxpilot-page-layouts.js","web/scripts/02-interactions.js","web/scripts/05-icon-system.js"];
 const cssPaths=["web/styles/base-dashboard.css","web/styles/theme-and-tables.css","web/styles/features-and-resilience.css","web/styles/uxpilot-redesign.css","web/styles/uxpilot-system.css","web/styles/uxpilot-visual-match.css"];
-const [html,...assets]=await Promise.all(["web/index.html",...scriptPaths,...cssPaths].map(p=>readFile(p,"utf8")));
+const [html,manual,...assets]=await Promise.all(["web/index.html","web/manual.html",...scriptPaths,...cssPaths].map(p=>readFile(p,"utf8")));
 const scripts=assets.slice(0,scriptPaths.length),styles=assets.slice(scriptPaths.length),app=scripts.join("\n");
 for(const path of scriptPaths){const r=spawnSync(process.execPath,["--check",path],{encoding:"utf8"});if(r.status!==0){console.error(r.stderr||r.stdout);process.exit(r.status||1)}}
 console.log("PASS: JavaScript module syntax");
@@ -18,6 +19,18 @@ if(/\son(?:click|change|input|submit)=/i.test(html))throw new Error("Inline HTML
 const required=["sidebar","nav","content","pageTitle","crumb","today","themeToggle","menuBtn","modalBackdrop","chipForm","loginBackdrop","loginForm","toast","closeModal","cancelModal","boxSelect","compSelect","positionSelect","stock","logoutBtn","loginError","loginPassword","chipId","formError","modalTitle","phone","operator","owner","iccid","status","notes","farolAccount","farolInbox","farolLinks","bmName","bmId","banStatus","banDate","banNote"];
 if(required.some(id=>!ids.includes(id)))throw new Error("Required DOM boot ID missing");
 console.log("PASS: HTML parser, DOM contract and ordered asset references");
+const manualErrors=[];parse(manual,{onParseError:e=>manualErrors.push(e)});
+if(manualErrors.length)throw new Error("Manual HTML parser errors: "+manualErrors.map(e=>e.code).join(", "));
+if(!html.includes('href="./manual.html"')||!manual.includes("<title>Manual de Instruções | SIM Inventory</title>"))throw new Error("Manual footer link or document title missing");
+const manualScript=manual.match(/<script>([\s\S]*?)<\/script>/);
+if(!manualScript)throw new Error("Manual navigation script missing");
+new vm.Script(manualScript[1],{filename:"web/manual.html:inline-script"});
+const chapterBlock=manual.match(/const chapters = \[([\s\S]*?)\n\];\n\nconst esc/);
+if(!chapterBlock)throw new Error("Manual chapter catalog missing");
+const chapterCount=(chapterBlock[1].match(/^\["[^"]+","[^"]+",\[$/gm)||[]).length;
+if(chapterCount<60)throw new Error("Manual must contain at least 60 chapters; found "+chapterCount);
+if(!manual.includes(chapterCount+" capítulos + sumário"))throw new Error("Manual cover chapter count does not match catalog");
+console.log("PASS: manual HTML, inline JavaScript, footer link and "+chapterCount+" chapters");
 for(let i=0;i<styles.length;i++){postcss.parse(styles[i],{from:cssPaths[i]});if((styles[i].match(/\{/g)||[]).length!==(styles[i].match(/\}/g)||[]).length)throw new Error("Invalid CSS blocks: "+cssPaths[i])}
 console.log("PASS: all CSS modules parse");
 for(const marker of ["function fetchWithTimeout(","const REQUIRED_BOOT_IDS=","const UI_ACTIONS=","function dispatchUiAction(","function sanitizeState(","async function initializeCloud(","async function pushState(","function renderPage(","function render(){","unhandledrejection","If-Match","(function(){"])if(!app.includes(marker))throw new Error("Missing resilience marker: "+marker);
