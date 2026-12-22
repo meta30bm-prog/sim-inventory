@@ -335,3 +335,18 @@ footer{font-size:11px}
   .ux-compartment-grid .comp{min-height:58px;font-size:12px}
   .ux-compartment-grid .comp b{font-size:11px}
 }
+
+
+/* Unified Lucide-style icon system for navigation, actions and dynamic page content. */
+.si-icon-wrap{display:inline-flex;align-items:center;justify-content:center;vertical-align:-.16em;flex:0 0 auto;line-height:1}
+.si-icon{display:block;width:1.15em;height:1.15em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.nav-item .si-icon{width:19px;height:19px;stroke-width:1.9}
+.stat-icon .si-icon{width:17px;height:17px}
+.quick>.si-icon-wrap{width:25px;height:25px;color:var(--primary)}
+.btn .si-icon{width:15px;height:15px}
+.icon-btn .si-icon,.bulk-transfer-close .si-icon,.filter-close .si-icon{width:18px;height:18px}
+.theme-toggle .si-icon{width:17px;height:17px}
+.chips-page-icon .si-icon,.chips-bulk-icon .si-icon,.ux-report-icon .si-icon{width:19px;height:19px}
+.box-actions-trigger .si-icon{width:17px;height:17px}
+.bulk-sheet-remove .si-icon{width:15px;height:15px}
+.si-icon-wrap+.si-icon-wrap{margin-left:2px}
