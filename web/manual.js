@@ -487,18 +487,29 @@ const chapters = [
 ];
 
 const esc = value => String(value).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const toc = chapters.map((chapter,i)=>'<li class="toc-entry"><a href="#cap-'+(i+1)+'"><b>'+String(i+1).padStart(2,"0")+'</b><span>'+esc(chapter[0])+'</span></a></li>').join("");
-document.getElementById("mainToc").innerHTML=toc;
-document.getElementById("sideToc").innerHTML=chapters.map((chapter,i)=>'<li><a href="#cap-'+(i+1)+'"><span class="toc-num">'+String(i+1).padStart(2,"0")+'</span>'+esc(chapter[0])+'</a></li>').join("");
-document.getElementById("chapters").innerHTML=chapters.map((chapter,i)=>{
- const sections=chapter[2].map(section=>'<section class="chapter-section"><h3>'+esc(section[0])+'</h3><p>'+esc(section[1])+'</p><ul>'+section[2].split(";").map(item=>'<li>'+esc(item.trim())+'</li>').join("")+'</ul></section>').join("");
- return '<article class="chapter" id="cap-'+(i+1)+'"><header class="chapter-head"><div class="chapter-kicker">CAPÍTULO '+String(i+1).padStart(2,"0")+' · SIM INVENTORY</div><h2>'+esc(chapter[0])+'</h2><p class="chapter-lead">'+esc(chapter[1])+'</p></header>'+sections+'<div class="note"><b>Orientação:</b> execute alterações somente com o banco conectado e confira a mensagem de confirmação. Em caso de falha, não considere a operação concluída.</div><footer class="chapter-foot"><span>SIM Inventory · Manual de Instruções · Edição 1.0</span><span class="chapter-number">'+String(i+1).padStart(2,"0")+' / '+chapters.length+'</span></footer></article>';
-}).join("");
-document.getElementById("printBtn").addEventListener("click",()=>window.print());
-document.getElementById("themeBtn").addEventListener("click",()=>document.body.classList.toggle("dark"));
+const tocGroups = [{"name":"Primeiros passos","sub":"Conheça o portal e seus controles básicos.","start":1,"end":11},{"name":"Painel e controle de estoque","sub":"Acompanhe saldos, compras, ativações e baixas.","start":12,"end":16},{"name":"Cadastro e gestão de chips","sub":"Cadastre, edite, importe e consulte os registros.","start":17,"end":39},{"name":"Caixas e organização física","sub":"Organize caixas, compartimentos, posições e transferências.","start":40,"end":52},{"name":"Movimentações e relatórios","sub":"Audite alterações, exporte dados e gerencie backups.","start":53,"end":61},{"name":"Sincronização e segurança","sub":"Entenda gravação central, uso compartilhado e proteção.","start":62,"end":64},{"name":"Boas práticas e rotinas","sub":"Procedimentos recomendados para o trabalho diário.","start":65,"end":72},{"name":"Solução de problemas","sub":"Diagnóstico de falhas e mensagens do sistema.","start":73,"end":80},{"name":"Perguntas frequentes e referências","sub":"Respostas rápidas, glossário, campos e checklists.","start":81,"end":91},{"name":"Apêndices e encerramento","sub":"Roteiros completos, matriz funcional e limites documentados.","start":92,"end":97}];
+const renderGroup = (group, index, sidebar = false) => {
+ const entries = chapters.slice(group.start - 1, group.end).map((chapter, offset) => {
+  const number = group.start + offset;
+  return '<li class="toc-entry"><a href="#cap-'+number+'"><b>'+String(number).padStart(2,"0")+'</b><span>'+esc(chapter[0])+'</span></a></li>';
+ }).join("");
+ if(sidebar) return '<details class="toc-group"'+(index===0?' open':'')+'><summary><span class="toc-group-title">'+group.name+'</span><span class="toc-group-count">'+(group.end-group.start+1)+'</span></summary><ol>'+entries+'</ol></details>';
+ return '<section class="toc-category"><div class="toc-category-head"><div><h3>'+group.name+'</h3><p>'+group.sub+'</p></div><span class="toc-category-count">'+String(group.start).padStart(2,"0")+'–'+String(group.end).padStart(2,"0")+'</span></div><ol>'+entries+'</ol></section>';
+};
+document.getElementById("mainToc").innerHTML = tocGroups.map((group,index)=>renderGroup(group,index,false)).join("");
+document.getElementById("sideToc").innerHTML = tocGroups.map((group,index)=>renderGroup(group,index,true)).join("");
 document.getElementById("tocSearch").addEventListener("input",event=>{
  const q=event.target.value.trim().toLocaleLowerCase("pt-BR");
- document.querySelectorAll("#sideToc a").forEach(a=>{const match=a.textContent.toLocaleLowerCase("pt-BR").includes(q);a.parentElement.classList.toggle("hidden-by-search",!match)});
+ document.querySelectorAll(".toc-entry").forEach(item=>{
+  const match=item.textContent.toLocaleLowerCase("pt-BR").includes(q);
+  item.classList.toggle("hidden-by-search",!match);
+ });
+ document.querySelectorAll(".toc-group,.toc-category").forEach(group=>{
+  const hasResults=group.querySelector(".toc-entry:not(.hidden-by-search)");
+  group.classList.toggle("hidden-by-search",!hasResults);
+  if(group.matches("details") && q && hasResults) group.open=true;
+  if(group.matches("details") && !q) group.open=false;
+ });
 });
 const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{
  if(entry.isIntersecting){document.querySelectorAll("#sideToc a").forEach(a=>a.classList.toggle("active",a.getAttribute("href")==="#"+entry.target.id))}
