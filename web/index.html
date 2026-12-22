@@ -16,13 +16,17 @@
 <div class="app-shell">
 <aside class="sidebar" id="sidebar">
   <div class="brand"><img class="brand-lockup" src="./sim-inventory-logo.svg" alt="SIM Inventory — Gestão inteligente de chips"></div>
-  <div class="nav-label">GERENCIAMENTO</div>
   <nav id="nav" aria-label="Navegação principal">
+    <div class="nav-label" data-nav-section="overview">PAINEL</div>
     <button class="nav-item active" data-page="dashboard"><span>▦</span> Visão geral</button>
+
+    <div class="nav-label" data-nav-section="operations">ESTOQUE E ORGANIZAÇÃO</div>
     <button class="nav-item" data-page="inventory"><span>▣</span> Estoque / matéria-prima</button>
     <button class="nav-item" data-page="chips"><span>▤</span> Todos os chips</button>
     <button class="nav-item" data-page="boxes"><span>▦</span> Caixas e posições</button>
     <button class="nav-item" data-page="search"><span>⌕</span> Localizar chip</button>
+
+    <div class="nav-label" data-nav-section="control">CONTROLE E RELATÓRIOS</div>
     <button class="nav-item" data-page="moves"><span>⇄</span> Movimentações</button>
     <button class="nav-item" data-page="reports"><span>▥</span> Relatórios</button>
   </nav>
