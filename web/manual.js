@@ -515,3 +515,56 @@ const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{
  if(entry.isIntersecting){document.querySelectorAll("#sideToc a").forEach(a=>a.classList.toggle("active",a.getAttribute("href")==="#"+entry.target.id))}
 }),{rootMargin:"-15% 0px -75% 0px"});
 document.querySelectorAll(".chapter").forEach(chapter=>observer.observe(chapter));
+
+
+// Renderização dos capítulos e controles do manual.
+const chaptersContainer = document.getElementById("chapters");
+if (!chaptersContainer) throw new Error("Contêiner de capítulos #chapters não encontrado.");
+
+chaptersContainer.innerHTML = chapters.map((chapter, index) => {
+  const number = index + 1;
+  const sections = chapter[2].map((section, sectionIndex) => {
+    const tips = section[2]
+      ? '<div class="note"><strong>Orientação:</strong> ' + esc(section[2]) + '</div>'
+      : "";
+    return '<section class="chapter-section"><h3>' + esc(section[0]) +
+      '</h3><p>' + esc(section[1]) + '</p>' + tips + '</section>';
+  }).join("");
+  return '<article class="chapter" id="cap-' + number + '">' +
+    '<header class="chapter-head"><span class="chapter-kicker">CAPÍTULO ' +
+    String(number).padStart(2, "0") + ' · SIM INVENTORY</span><h2>' +
+    esc(chapter[0]) + '</h2><p class="chapter-lead">' +
+    esc(chapter[1]) + '</p></header>' + sections +
+    '<footer class="chapter-foot"><span>Manual de Instruções · SIM Inventory</span>' +
+    '<span class="chapter-number">' + String(number).padStart(2, "0") +
+    ' / ' + String(chapters.length).padStart(2, "0") +
+    '</span></footer></article>';
+}).join("");
+
+const printButton = document.getElementById("printBtn");
+if (printButton) printButton.addEventListener("click", () => window.print());
+
+const themeButton = document.getElementById("themeBtn");
+const applyManualTheme = (dark) => {
+  document.body.classList.toggle("dark", dark);
+  if (themeButton) themeButton.setAttribute("aria-pressed", String(dark));
+  try { localStorage.setItem("sim-inventory-manual-theme", dark ? "dark" : "light"); } catch (_) {}
+};
+let savedTheme = "light";
+try { savedTheme = localStorage.getItem("sim-inventory-manual-theme") || "light"; } catch (_) {}
+applyManualTheme(savedTheme === "dark");
+if (themeButton) themeButton.addEventListener("click", () => {
+  applyManualTheme(!document.body.classList.contains("dark"));
+});
+
+// Recalcula a navegação ativa após os capítulos terem sido inseridos no DOM.
+if ("IntersectionObserver" in window) {
+  const chapterObserver = new IntersectionObserver(entries => entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      document.querySelectorAll("#sideToc a").forEach(link => {
+        link.classList.toggle("active", link.getAttribute("href") === "#" + entry.target.id);
+      });
+    }
+  }), { rootMargin: "-15% 0px -75% 0px" });
+  document.querySelectorAll(".chapter").forEach(chapter => chapterObserver.observe(chapter));
+}
